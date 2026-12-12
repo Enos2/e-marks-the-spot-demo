@@ -2,7 +2,7 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/components/PhotoTools.tsx
- * STATUS: UPDATED
+ * STATUS: UPDATED FILE - Improved HEIC/HEIF MIME detection.
  *
  * PURPOSE:
  *   Provides photo selection, previews, uploads and photo management for marks.
@@ -12,6 +12,9 @@
  *   - PhotoManager adds or removes photos from an existing mark.
  *   - Both components use the server's signed Cloudinary upload flow.
  *   - Only JPEG, PNG, WebP, HEIC and HEIF images are accepted.
+ *   - Supported extensions are checked when browser MIME information is
+ *     missing or generic (application/octet-stream).
+ *   - Explicit unsupported MIME types remain rejected.
  *   - File size is checked against the server's advertised limit.
  *   - Failed uploads are reported without discarding successfully uploaded photos.
  *   - Preview object URLs are revoked when no longer needed.
@@ -22,6 +25,7 @@
  * SECURITY:
  *   Never upload without a server-generated signature.
  *   Never expose the Cloudinary API secret in browser code.
+ *   Server-side validation remains authoritative.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -44,6 +48,12 @@ const ACCEPTED_MIME_TYPES = new Set([
   "image/webp",
   "image/heic",
   "image/heif",
+]);
+
+const GENERIC_MIME_TYPES = new Set([
+  "",
+  "application/octet-stream",
+  "binary/octet-stream",
 ]);
 
 const ACCEPTED_EXTENSIONS = new Set([
@@ -74,15 +84,22 @@ function usePhotoStatus() {
 }
 
 function isSupportedImage(file: File): boolean {
-  const mime = file.type.toLowerCase();
+  const mime = file.type.trim().toLowerCase();
 
   const name = file.name.toLowerCase();
   const extension = name.includes(".")
     ? name.slice(name.lastIndexOf("."))
     : "";
 
-  return ACCEPTED_MIME_TYPES.has(mime) ||
-    (!mime && ACCEPTED_EXTENSIONS.has(extension));
+  if (ACCEPTED_MIME_TYPES.has(mime)) {
+    return true;
+  }
+
+  if (GENERIC_MIME_TYPES.has(mime)) {
+    return ACCEPTED_EXTENSIONS.has(extension);
+  }
+
+  return false;
 }
 
 function validatePhoto(

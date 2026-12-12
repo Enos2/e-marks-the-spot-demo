@@ -41,6 +41,7 @@ import crypto from "node:crypto";
 import { Router, type Request } from "express";
 import { z } from "zod";
 import { aiConfigured, cloudinaryEnabled, env } from "../../config/config";
+import { verifyCloudinaryUpload } from "../media/media";
 import { query, withTransaction } from "../../db/database";
 import {
   HttpError,
@@ -1252,6 +1253,11 @@ huntsRouter.post(
       }
     }
 
+    // Verify the actual Cloudinary asset before opening the database transaction.
+    // The transaction below still locks and rechecks the upload to prevent reuse.
+    if (b.photoPublicId) {
+      await verifyCloudinaryUpload(b.photoPublicId, me, "checkpoint");
+    }
     const totals = await withTransaction(async (client) => {
       let photoUrl: string | null = null;
       if (b.photoPublicId) {

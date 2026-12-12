@@ -1,4 +1,4 @@
-/**
+﻿/**
  * PROJECT: E Marks the Spot
  * FILE: web/src/components/TrailRecorder.tsx
  * STATUS: NEW FILE
@@ -86,11 +86,11 @@ export default function TrailRecorder({ points, onChange }: { points: TrailPoint
       <div className="row">
         {!recording ? (
           <button type="button" className="btn btn-secondary" onClick={start} disabled={points.length >= MAX_POINTS}>
-            👣 {points.length > 0 ? "Continue recording" : "Start recording"}
+            ≡ƒæú {points.length > 0 ? "Continue recording" : "Start recording"}
           </button>
         ) : (
           <button type="button" className="btn btn-danger" onClick={stop}>
-            ⏹ Stop
+            ΓÅ╣ Stop
           </button>
         )}
         {points.length > 0 && !recording ? (
@@ -101,9 +101,9 @@ export default function TrailRecorder({ points, onChange }: { points: TrailPoint
       </div>
       {points.length > 0 ? (
         <span className="muted small">
-          {recording ? "🔴 Recording · " : ""}
-          {points.length} points · {formatDistance(trailLength(points))}
-          {seconds > 0 ? ` · ${formatDuration(seconds)}` : ""}
+          {recording ? "≡ƒö┤ Recording ┬╖ " : ""}
+          {points.length} points ┬╖ {formatDistance(trailLength(points))}
+          {seconds > 0 ? ` ┬╖ ${formatDuration(seconds)}` : ""}
         </span>
       ) : null}
       {error ? <Notice kind="warn">{error}</Notice> : null}
