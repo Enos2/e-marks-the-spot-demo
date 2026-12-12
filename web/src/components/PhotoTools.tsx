@@ -1,86 +1,239 @@
+
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/components/PhotoTools.tsx
- * STATUS: NEW FILE
+ * STATUS: UPDATED
  *
  * PURPOSE:
- *   The two photo components of the website: PhotoPicker (choose pictures BEFORE a mark exists, shown as previews and uploaded after the mark is
- *   created) and PhotoManager (add or remove pictures of a mark that already exists).
+ *   Provides photo selection, previews, uploads and photo management for marks.
  *
  * DETAILED EXPLANATION:
- *   PhotoPicker
- *     - Choose several pictures (on a phone the browser also offers the camera). Only images up to 15 MB are accepted, up to the limit the
- *       server allows per mark (10 by default). Each picture has a preview and a "remove" button. The parent keeps the File list and uploads
- *       the pictures after the mark is created (see pages/marks-new.page.tsx).
- *   PhotoManager
- *     - Shows the mark's current photos with a delete button each, and an "Add photos" button that uploads at once: ask our server for a signed
- *       upload, send the picture straight to Cloudinary, tell our server it is done (uploadMarkPhoto in lib/endpoints.ts). Progress and
- *       errors are shown per picture.
- *   If photo uploading is not set up on the server yet (no Cloudinary keys), both show a friendly note instead of failing later.
+ *   - PhotoPicker selects photos before a mark is created.
+ *   - PhotoManager adds or removes photos from an existing mark.
+ *   - Both components use the server's signed Cloudinary upload flow.
+ *   - Only JPEG, PNG, WebP, HEIC and HEIF images are accepted.
+ *   - File size is checked against the server's advertised limit.
+ *   - Failed uploads are reported without discarding successfully uploaded photos.
+ *   - Preview object URLs are revoked when no longer needed.
  *
- * CONNECTS TO: lib/endpoints.ts (mediaApi, uploadMarkPhoto), lib/format.ts (thumbnailUrl), components/ui.tsx (Notice), styles/marks.css.
+ * CONNECTS TO:
+ *   lib/endpoints.ts, lib/format.ts, lib/hooks.ts, components/ui.tsx.
  *
- * AI NOTE: Previews use temporary object URLs that are released when the list changes (no memory leak). Never upload without the server's signature.
+ * SECURITY:
+ *   Never upload without a server-generated signature.
+ *   Never expose the Cloudinary API secret in browser code.
  */
+
 import { useEffect, useMemo, useState } from "react";
 import { describeError } from "../lib/api";
-import { mediaApi, uploadMarkPhoto, type MediaItem } from "../lib/endpoints";
+import {
+  mediaApi,
+  uploadMarkPhoto,
+  type MediaItem,
+} from "../lib/endpoints";
 import { thumbnailUrl } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { Notice } from "./ui";
 import "../styles/marks.css";
 
-const MAX_BYTES = 15_000_000;
+const DEFAULT_MAX_BYTES = 15_000_000;
+
+const ACCEPTED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+]);
+
+const ACCEPTED_EXTENSIONS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".heic",
+  ".heif",
+]);
+
+const FILE_ACCEPT = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".heic",
+  ".heif",
+].join(",");
 
 function usePhotoStatus() {
   return useAsync(() => mediaApi.status(), []);
 }
 
-export function PhotoPicker({ files, onChange, max, disabled = false }: { files: File[]; onChange: (files: File[]) => void; max: number; disabled?: boolean }) {
+function isSupportedImage(file: File): boolean {
+  const mime = file.type.toLowerCase();
+
+  const name = file.name.toLowerCase();
+  const extension = name.includes(".")
+    ? name.slice(name.lastIndexOf("."))
+    : "";
+
+  return ACCEPTED_MIME_TYPES.has(mime) ||
+    (!mime && ACCEPTED_EXTENSIONS.has(extension));
+}
+
+function validatePhoto(
+  file: File,
+  maxBytes: number,
+): string | null {
+  if (!isSupportedImage(file)) {
+    return `"${file.name}" is not a supported image. Use JPEG, PNG, WebP, HEIC or HEIF.`;
+  }
+
+  if (file.size <= 0) {
+    return `"${file.name}" is empty.`;
+  }
+
+  if (file.size > maxBytes) {
+    return `"${file.name}" exceeds the ${Math.round(maxBytes / 1_000_000)} MB upload limit.`;
+  }
+
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Photo picker                                                        */
+/* ------------------------------------------------------------------ */
+
+export function PhotoPicker({
+  files,
+  onChange,
+  max,
+  disabled = false,
+}: {
+  files: File[];
+  onChange: (files: File[]) => void;
+  max: number;
+  disabled?: boolean;
+}) {
   const status = usePhotoStatus();
+
   const [error, setError] = useState<string | null>(null);
-  const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
-  useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
+
+  const previews = useMemo(
+    () => files.map((file) => URL.createObjectURL(file)),
+    [files],
+  );
+
+  useEffect(
+    () => () => {
+      previews.forEach((url) => URL.revokeObjectURL(url));
+    },
+    [previews],
+  );
+
+  const maxBytes = status.data?.maxBytes ?? DEFAULT_MAX_BYTES;
 
   function add(list: FileList | null) {
-    if (!list) return;
+    if (!list || disabled) return;
+
     setError(null);
+
     const next = [...files];
+    const problems: string[] = [];
+
     for (const file of Array.from(list)) {
-      if (!file.type.startsWith("image/")) {
-        setError("Only pictures can be added.");
+      const validationError = validatePhoto(file, maxBytes);
+
+      if (validationError) {
+        problems.push(validationError);
         continue;
       }
-      if (file.size > MAX_BYTES) {
-        setError(`"${file.name}" is bigger than 15 MB.`);
+
+      const duplicate = next.some(
+        (existing) =>
+          existing.name === file.name &&
+          existing.size === file.size &&
+          existing.lastModified === file.lastModified,
+      );
+
+      if (duplicate) {
+        problems.push(`"${file.name}" has already been selected.`);
         continue;
       }
+
       if (next.length >= max) {
-        setError(`You can add up to ${max} photos.`);
+        problems.push(`You can add up to ${max} photos.`);
         break;
       }
+
       next.push(file);
     }
+
     onChange(next);
+
+    if (problems.length > 0) {
+      setError(problems.join(" "));
+    }
   }
 
   if (status.data && !status.data.enabled) {
-    return <Notice kind="info">Photo uploads are not switched on for this server yet. You can add photos to the mark later.</Notice>;
+    return (
+      <Notice kind="info">
+        Photo uploads are not enabled on this server yet.
+        You can add photos to the mark later.
+      </Notice>
+    );
   }
 
   return (
     <div className="stack">
       <div className="field">
-        <label htmlFor="photo-input">Photos (optional, up to {max})</label>
-        <input id="photo-input" type="file" accept="image/*" multiple disabled={disabled || files.length >= max} onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+        <label htmlFor="photo-input">
+          Photos (optional, up to {max})
+        </label>
+
+        <input
+          id="photo-input"
+          type="file"
+          accept={FILE_ACCEPT}
+          multiple
+          disabled={disabled || files.length >= max}
+          onChange={(event) => {
+            add(event.target.files);
+            event.target.value = "";
+          }}
+        />
+
+        <span className="muted small">
+          JPEG, PNG, WebP, HEIC or HEIF.
+          Maximum {Math.round(maxBytes / 1_000_000)} MB per photo.
+        </span>
       </div>
+
       {error ? <Notice kind="warn">{error}</Notice> : null}
+
       {files.length > 0 ? (
         <div className="photo-grid">
           {files.map((file, index) => (
-            <div className="photo-tile" key={`${file.name}-${index}`}>
+            <div
+              className="photo-tile"
+              key={`${file.name}-${file.size}-${file.lastModified}`}
+            >
               <img src={previews[index]} alt={file.name} />
-              <button type="button" className="photo-remove" onClick={() => onChange(files.filter((_, i) => i !== index))} disabled={disabled} aria-label={`Remove ${file.name}`}>
+
+              <button
+                type="button"
+                className="photo-remove"
+                onClick={() =>
+                  onChange(files.filter((_, i) => i !== index))
+                }
+                disabled={disabled}
+                aria-label={`Remove ${file.name}`}
+              >
                 ✕
               </button>
             </div>
@@ -91,77 +244,169 @@ export function PhotoPicker({ files, onChange, max, disabled = false }: { files:
   );
 }
 
-export function PhotoManager({ markId, media, max, onChange }: { markId: string; media: MediaItem[]; max: number; onChange: (media: MediaItem[]) => void }) {
+/* ------------------------------------------------------------------ */
+/* Existing mark photo manager                                         */
+/* ------------------------------------------------------------------ */
+
+export function PhotoManager({
+  markId,
+  media,
+  max,
+  onChange,
+}: {
+  markId: string;
+  media: MediaItem[];
+  max: number;
+  onChange: (media: MediaItem[]) => void;
+}) {
   const status = usePhotoStatus();
+
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const maxBytes = status.data?.maxBytes ?? DEFAULT_MAX_BYTES;
+
   async function upload(list: FileList | null) {
-    if (!list || list.length === 0) return;
+    if (!list || list.length === 0 || busy) return;
+
     setError(null);
     setBusy(true);
+
     let current = [...media];
+
     const problems: string[] = [];
-    const files = Array.from(list);
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i]!;
-      if (current.length >= max) {
-        problems.push(`You can have up to ${max} photos.`);
-        break;
+    const selectedFiles = Array.from(list);
+
+    try {
+      for (let index = 0; index < selectedFiles.length; index++) {
+        const file = selectedFiles[index]!;
+
+        if (current.length >= max) {
+          problems.push(`You can have up to ${max} photos.`);
+          break;
+        }
+
+        const validationError = validatePhoto(file, maxBytes);
+
+        if (validationError) {
+          problems.push(validationError);
+          continue;
+        }
+
+        setProgress(
+          `Uploading photo ${index + 1} of ${selectedFiles.length}...`,
+        );
+
+        try {
+          const attached = await uploadMarkPhoto(markId, file);
+
+          current = [
+            ...current,
+            {
+              id: attached.id,
+              url: attached.url,
+              kind: "photo",
+              width: null,
+              height: null,
+              caption: attached.caption,
+              sortOrder: attached.sortOrder,
+            },
+          ];
+
+          onChange(current);
+        } catch (uploadError) {
+          problems.push(
+            `"${file.name}": ${describeError(uploadError)}`,
+          );
+        }
       }
-      if (!file.type.startsWith("image/") || file.size > MAX_BYTES) {
-        problems.push(`"${file.name}" is not a picture under 15 MB.`);
-        continue;
-      }
-      setProgress(`Uploading ${i + 1} of ${files.length}...`);
-      try {
-        const attached = await uploadMarkPhoto(markId, file);
-        current = [...current, { id: attached.id, url: attached.url, kind: "photo", width: null, height: null, caption: attached.caption, sortOrder: attached.sortOrder }];
-        onChange(current);
-      } catch (err) {
-        problems.push(`"${file.name}": ${describeError(err)}`);
-      }
+    } finally {
+      setProgress(null);
+      setBusy(false);
     }
-    setProgress(null);
-    setBusy(false);
-    if (problems.length > 0) setError(problems.join(" "));
+
+    if (problems.length > 0) {
+      setError(problems.join(" "));
+    }
   }
 
   async function remove(id: string) {
+    if (busy) return;
+
     setError(null);
+
     try {
       await mediaApi.remove(id);
-      onChange(media.filter((m) => m.id !== id));
-    } catch (err) {
-      setError(describeError(err));
+
+      onChange(media.filter((item) => item.id !== id));
+    } catch (removeError) {
+      setError(describeError(removeError));
     }
   }
 
   if (status.data && !status.data.enabled) {
-    return <Notice kind="info">Photo uploads are not switched on for this server yet.</Notice>;
+    return (
+      <Notice kind="info">
+        Photo uploads are not enabled on this server yet.
+      </Notice>
+    );
   }
 
   return (
     <div className="stack">
-      <strong>Photos ({media.length}/{max})</strong>
+      <strong>
+        Photos ({media.length}/{max})
+      </strong>
+
       {media.length > 0 ? (
         <div className="photo-grid">
-          {media.map((m) => (
-            <div className="photo-tile" key={m.id}>
-              <img src={thumbnailUrl(m.url, 300)} alt={m.caption ?? "Photo"} />
-              <button type="button" className="photo-remove" onClick={() => void remove(m.id)} aria-label="Delete photo">
+          {media.map((item) => (
+            <div className="photo-tile" key={item.id}>
+              <img
+                src={thumbnailUrl(item.url, 300)}
+                alt={item.caption ?? "Photo"}
+              />
+
+              <button
+                type="button"
+                className="photo-remove"
+                onClick={() => void remove(item.id)}
+                disabled={busy}
+                aria-label="Delete photo"
+              >
                 ✕
               </button>
             </div>
           ))}
         </div>
       ) : null}
+
       {error ? <Notice kind="error">{error}</Notice> : null}
-      {progress ? <span className="muted small">{progress}</span> : null}
+
+      {progress ? (
+        <span className="muted small">{progress}</span>
+      ) : null}
+
       <div className="field">
         <label htmlFor="photo-add">Add photos</label>
-        <input id="photo-add" type="file" accept="image/*" multiple disabled={busy || media.length >= max} onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
+
+        <input
+          id="photo-add"
+          type="file"
+          accept={FILE_ACCEPT}
+          multiple
+          disabled={busy || media.length >= max}
+          onChange={(event) => {
+            void upload(event.target.files);
+            event.target.value = "";
+          }}
+        />
+
+        <span className="muted small">
+          JPEG, PNG, WebP, HEIC or HEIF.
+          Maximum {Math.round(maxBytes / 1_000_000)} MB per photo.
+        </span>
       </div>
     </div>
   );
