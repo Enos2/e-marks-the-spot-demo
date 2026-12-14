@@ -1,31 +1,16 @@
+
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/pages/my-marks.page.tsx
- * STATUS: UPDATED FILE - replaces an incorrectly duplicated Notifications page with the complete My Marks experience.
+ * STATUS: UPDATED - My Marks, Trash and Location Privacy Manager.
  *
  * PURPOSE:
- *   The authenticated member's personal mark library (/my-marks). Displays active marks and deleted marks in the trash.
+ *   Manage personal marks, recover deleted marks and review exact-location privacy.
  *
- * DETAILED EXPLANATION:
- *   - Loads the signed-in member's marks from the authenticated marks API.
- *   - Supports searching by text, filtering by category and visibility.
- *   - Uses cursor pagination to load additional marks.
- *   - Provides a separate trash view for marks deleted within the 30-day recovery period.
- *   - Allows the owner to restore trashed marks or permanently delete them.
- *   - Active marks use the shared MarkCard component.
- *   - Trashed marks are displayed without links to their unavailable detail pages.
- *   - Uses request sequencing to prevent older filter requests from overwriting newer results.
- *
- * CONNECTS TO:
- *   server/src/modules/marks/marks.ts,
- *   web/src/lib/endpoints.ts,
- *   web/src/components/MarkCard.tsx,
- *   web/src/components/ui.tsx,
- *   web/src/lib/format.ts.
- *
- * AI NOTE:
- *   Never expose another user's private marks here. The /marks/mine endpoint is authenticated and scoped to the current owner.
- *   Permanent deletion is irreversible and must always require explicit confirmation.
+ * SECURITY:
+ *   All mark operations use authenticated, owner-scoped API endpoints.
+ *   Location privacy changes are persisted by the server.
+ *   Permanent deletion always requires explicit confirmation.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -34,8 +19,14 @@ import MarkCard from "../components/MarkCard";
 import { EmptyState, LoadMore, Notice, PageHeader, Spinner } from "../components/ui";
 import { describeError } from "../lib/api";
 import { marksApi, type Category, type PublicMark, type Visibility } from "../lib/endpoints";
-import { CATEGORY_LABEL, categoryEmoji, formatDate, visibilityIcon, VISIBILITY_LABEL } from "../lib/format";
-import { thumbnailUrl } from "../lib/format";
+import {
+  CATEGORY_LABEL,
+  categoryEmoji,
+  formatDate,
+  visibilityIcon,
+  VISIBILITY_LABEL,
+  thumbnailUrl,
+} from "../lib/format";
 import type { PageRoute } from "../lib/page-registry";
 import "../styles/marks.css";
 import "../styles/pages.css";
@@ -47,7 +38,7 @@ export const route: PageRoute = {
   nav: { label: "My Marks", order: 20 },
 };
 
-type MarksTab = "active" | "trash";
+type MarksTab = "active" | "trash" | "privacy";
 
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as Category[];
 const VISIBILITIES: Visibility[] = ["private", "friends", "public"];
@@ -96,9 +87,7 @@ function TrashedMarkCard({
         {mark.tags.length > 0 ? (
           <div className="row">
             {mark.tags.slice(0, 5).map((tag) => (
-              <span className="chip" key={tag}>
-                #{tag}
-              </span>
+              <span className="chip" key={tag}>#{tag}</span>
             ))}
           </div>
         ) : null}
@@ -116,6 +105,72 @@ function TrashedMarkCard({
             Permanently delete
           </button>
         </div>
+      </div>
+    </article>
+  );
+}
+
+function LocationPrivacyCard({
+  mark,
+  busy,
+  onToggle,
+}: {
+  mark: PublicMark;
+  busy: boolean;
+  onToggle: () => void;
+}) {
+  const hidden = mark.hideExactLocation;
+
+  return (
+    <article className="card stack">
+      <div className="row" style={{ alignItems: "flex-start" }}>
+        <span className="card-icon" aria-hidden="true">
+          {hidden ? "🛡️" : "📍"}
+        </span>
+        <div className="stack grow" style={{ gap: 4 }}>
+          <strong>{mark.title}</strong>
+          <span className="muted small">
+            {categoryEmoji(mark.category)} {CATEGORY_LABEL[mark.category] ?? mark.category}
+            {" · "}
+            {formatDate(mark.visitedAt)}
+          </span>
+        </div>
+        <span className={`chip ${hidden ? "chip-success" : "chip-warning"}`}>
+          {hidden ? "Exact location hidden" : "Exact location enabled"}
+        </span>
+      </div>
+
+      {mark.description ? (
+        <p className="muted small">{mark.description}</p>
+      ) : null}
+
+      <div className="stack" style={{ gap: 5 }}>
+        <strong className="small">
+          {hidden ? "Approximate location sharing" : "Exact location sharing"}
+        </strong>
+        <p className="muted small" style={{ margin: 0 }}>
+          {hidden
+            ? "People who can view this mark receive an approximate location instead of its exact coordinates."
+            : "The exact location may be visible to people permitted to view this mark. Your mark's visibility setting still applies."}
+        </p>
+      </div>
+
+      <div className="row">
+        <Link to={`/marks/${mark.id}`} className="btn btn-ghost">
+          View mark
+        </Link>
+        <button
+          type="button"
+          className={hidden ? "btn btn-ghost" : "btn btn-primary"}
+          onClick={onToggle}
+          disabled={busy}
+        >
+          {busy
+            ? "Saving..."
+            : hidden
+              ? "Allow exact location"
+              : "Hide exact location"}
+        </button>
       </div>
     </article>
   );
@@ -217,7 +272,34 @@ export default function MyMarksPage() {
     }
   }
 
+  async function toggleLocationPrivacy(mark: PublicMark) {
+    const nextValue = !mark.hideExactLocation;
+
+    setBusyId(mark.id);
+    setError(null);
+
+    try {
+      const result = await marksApi.update(mark.id, {
+        hideExactLocation: nextValue,
+      });
+
+      setItems((previous) =>
+        previous.map((item) =>
+          item.id === mark.id ? result.mark : item,
+        ),
+      );
+    } catch (err) {
+      setError(describeError(err));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const isTrash = tab === "trash";
+  const isPrivacy = tab === "privacy";
+
+  const hiddenCount = items.filter((mark) => mark.hideExactLocation).length;
+  const exposedCount = items.length - hiddenCount;
 
   return (
     <div className="stack">
@@ -251,7 +333,53 @@ export default function MyMarksPage() {
         >
           Trash
         </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "privacy"}
+          className={`tab${tab === "privacy" ? " active" : ""}`}
+          onClick={() => setTab("privacy")}
+        >
+          Location privacy
+        </button>
       </div>
+
+      {isPrivacy ? (
+        <section className="card stack">
+          <div className="row" style={{ alignItems: "center" }}>
+            <span className="card-icon" aria-hidden="true">🛡️</span>
+            <div className="stack" style={{ gap: 3 }}>
+              <h2 style={{ margin: 0 }}>Location privacy manager</h2>
+              <p className="muted small" style={{ margin: 0 }}>
+                Review and control exact-location sharing for your marks.
+              </p>
+            </div>
+          </div>
+
+          <Notice kind="info">
+            Hiding an exact location replaces precise coordinates with an approximate
+            location for viewers. It does not change who can see the mark.
+            Your visibility setting remains in effect.
+          </Notice>
+
+          <div className="grid grid-2">
+            <div className="card">
+              <strong>{hiddenCount}</strong>
+              <p className="muted small" style={{ margin: 0 }}>Hidden on this page</p>
+            </div>
+            <div className="card">
+              <strong>{exposedCount}</strong>
+              <p className="muted small" style={{ margin: 0 }}>Exact location enabled</p>
+            </div>
+          </div>
+
+          <p className="muted small" style={{ margin: 0 }}>
+            These counts cover the marks currently loaded on this page. Use Load more
+            to review additional marks.
+          </p>
+        </section>
+      ) : null}
 
       <div className="card stack">
         <div className="field">
@@ -303,21 +431,31 @@ export default function MyMarksPage() {
       {error ? <Notice kind="error">{error}</Notice> : null}
 
       {loading && items.length === 0 ? (
-        <Spinner label={isTrash ? "Loading your trash..." : "Loading your marks..."} />
+        <Spinner
+          label={
+            isTrash
+              ? "Loading your trash..."
+              : isPrivacy
+                ? "Loading location privacy..."
+                : "Loading your marks..."
+          }
+        />
       ) : null}
 
       {!loading && !error && items.length === 0 ? (
         <EmptyState
-          icon={isTrash ? "🗑️" : "📍"}
+          icon={isTrash ? "🗑️" : isPrivacy ? "🛡️" : "📍"}
           title={
             isTrash
               ? "Your trash is empty"
               : search.trim() || category || visibility
                 ? "No matching marks"
-                : "You haven't marked any places yet"
+                : isPrivacy
+                  ? "No marks to review"
+                  : "You haven't marked any places yet"
           }
           action={
-            !isTrash ? (
+            !isTrash && !isPrivacy ? (
               <Link to="/marks/new" className="btn btn-primary">
                 Create your first mark
               </Link>
@@ -326,7 +464,9 @@ export default function MyMarksPage() {
         >
           {isTrash
             ? "Marks you delete will appear here for 30 days, giving you time to restore them."
-            : "Save the places you visit, add photos and memories, and build your personal map of experiences."}
+            : isPrivacy
+              ? "Your active marks will appear here so you can manage their exact-location privacy."
+              : "Save the places you visit, add photos and memories, and build your personal map of experiences."}
         </EmptyState>
       ) : null}
 
@@ -340,6 +480,13 @@ export default function MyMarksPage() {
                 busy={busyId === mark.id}
                 onRestore={() => void restoreMark(mark.id)}
                 onDelete={() => void permanentlyDeleteMark(mark.id)}
+              />
+            ) : isPrivacy ? (
+              <LocationPrivacyCard
+                key={mark.id}
+                mark={mark}
+                busy={busyId === mark.id}
+                onToggle={() => void toggleLocationPrivacy(mark)}
               />
             ) : (
               <MarkCard key={mark.id} mark={mark} />
