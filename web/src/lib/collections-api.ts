@@ -1,8 +1,7 @@
-
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/lib/collections-api.ts
- * STATUS: UPDATED - collection collaboration API.
+ * STATUS: UPDATED - collection collaboration and permissions.
  *
  * PURPOSE:
  *   Typed API calls for collections, marks, invitations and collaborators.
@@ -13,6 +12,7 @@
  *   - List collection collaborators.
  *   - Remove collaborators.
  *   - Accept or decline invitations.
+ *   - Identify collections where the current member is a collaborator.
  *
  * AI NOTE:
  *   Keep this file free of UI code.
@@ -46,6 +46,7 @@ export interface Collection {
   covers: string[];
   containsMark: boolean;
   isMine: boolean;
+  isCollaborator: boolean;
   createdAt: string;
   updatedAt: string;
 }
