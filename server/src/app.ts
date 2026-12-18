@@ -2,34 +2,40 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: server/src/app.ts
- * STATUS: UPDATED - mounts collection activity capture and the collection activity timeline endpoint.
+ * STATUS: UPDATED - mounts collection entitlement enforcement.
  *
  * PURPOSE:
- *   Builds the Express application for E Marks the Spot: security layer, body parsing, request logging, health check, all module routes,
- *   404 handling and error handling. Contains NO listen() call (see server.ts).
+ *   Builds the Express application for E Marks the Spot: security layer,
+ *   body parsing, request logging, health check, module routes,
+ *   404 handling and error handling. Contains NO listen() call.
  *
  * DETAILED EXPLANATION:
- *   ORDER MATTERS (top to bottom):
- *     1. applySecurity()     request ids, helmet security headers, CORS allow-list, origin guard
- *     2. globalLimiter       rate limit per IP for everything
- *     3. JSON parsing        /api/v1/marks accepts up to 1 MB (a recorded trail can hold thousands of points); everything else 100 KB.
- *     4. cookies and request logging
- *     5. collection activity capture, then the collection activity endpoint and collection routes
- *     6. all remaining module routers
- *     7. notFoundHandler, errorCapture, and errorHandler LAST
+ *   ORDER MATTERS:
+ *     1. applySecurity() and global rate limiting.
+ *     2. JSON parsing, cookies and request logging.
+ *     3. Collection activity capture.
+ *     4. Collection entitlement guard.
+ *     5. Collection activity endpoint and collection routes.
+ *     6. Remaining module routers.
+ *     7. 404 and error handlers LAST.
  *
- * COLLECTION ACTIVITY:
- *   - Captures successful collection and collaboration operations.
- *   - Exposes GET /api/v1/collections/:id/activity.
- *   - The capture middleware must run before both collection routers.
+ * COLLECTION FEATURES:
+ *   - Captures successful collection operations.
+ *   - Exposes the collection activity timeline endpoint.
+ *   - Enforces Free and Plus collection capacity limits before writes.
  *
  * AI NOTE:
  *   Keep applySecurity() first and errorHandler last.
- *   Keep the collection activity capture before the collection routers.
- *   Keep /admin/jobs, /admin/payments and /admin/ops before /admin.
+ *   Keep collection capture and entitlement enforcement before
+ *   the collection routes.
+ *   Keep privileged admin mounts before /api/v1/admin.
  *   Keep callback-secret redaction in requestLogger.
  */
-import express, { type Application, type RequestHandler } from "express";
+
+import express, {
+  type Application,
+  type RequestHandler,
+} from "express";
 import cookieParser from "cookie-parser";
 import { logger } from "./config/config";
 import { pingDatabase } from "./db/database";
@@ -49,6 +55,7 @@ import { aiRouter } from "./modules/ai/ai";
 import { authRouter } from "./modules/auth/auth";
 import { collectionActivityRouter } from "./modules/collections/collection-activity";
 import { collectionActivityCapture } from "./modules/collections/collection-activity-capture";
+import { collectionEntitlementGuard } from "./modules/collections/collection-entitlement-guard";
 import { collectionsRouter } from "./modules/collections/collections";
 import { digestRouter } from "./modules/digest/digest";
 import { feedRouter } from "./modules/feed/feed";
@@ -145,6 +152,13 @@ export function createApp(): Application {
   app.use(
     "/api/v1/collections",
     collectionActivityCapture,
+  );
+
+  // Enforce the collection owner's Free or Plus limits before writes.
+  // This runs before the collection router's route handlers.
+  app.use(
+    "/api/v1/collections",
+    collectionEntitlementGuard,
   );
 
   // GET /api/v1/collections/:id/activity
