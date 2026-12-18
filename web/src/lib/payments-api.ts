@@ -2,41 +2,60 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/lib/payments-api.ts
- * STATUS: UPDATED FILE - adds typed Plus entitlement and usage reporting.
+ * STATUS: UPDATED FILE - includes complete Plus membership, payment, entitlement, collection capacity and administrator API definitions.
  *
  * PURPOSE:
- *   Typed calls to the server's payment routes: Plus plans, membership
- *   status, receipts, M-Pesa checkout, payment tracking, extended insights,
- *   and administrator payment tools.
+ *   Provides typed access to payment, membership and Plus-related
+ *   endpoints used throughout the website.
  *
  * DETAILED EXPLANATION:
  *   MEMBER:
- *     - plans(): available plans, prices, perks and payment mode.
- *     - me(): current Plus status and recent payment receipts.
- *     - entitlements(): actual plan limits and collection usage.
+ *     - plans(): available membership plans.
+ *     - me(): membership status and receipts.
+ *     - entitlements(): plan limits and aggregate usage.
+ *     - collectionCapacity(): individual collection capacity.
  *     - checkout(): starts an M-Pesa payment.
- *     - get(): checks the progress of a payment.
- *     - simulate(): development-only simulated payment outcome.
- *     - plusInsights(): Plus-only extended creator insights.
+ *     - get(): retrieves payment status.
+ *     - simulate(): development payment simulation.
+ *     - plusInsights(): extended creator insights.
  *
  *   ADMIN:
- *     - summary(), list(), reconcile(), grant().
- *
- *   The phone number is sent once to start the M-Pesa prompt. It is not
- *   stored by the website.
+ *     - summary(): payment statistics.
+ *     - list(): payment records.
+ *     - reconcile(): payment reconciliation.
+ *     - grant(): administrator membership grant.
  *
  * CONNECTS TO:
- *   lib/api.ts, lib/insights-api.ts, lib/endpoints.ts,
- *   server/src/modules/payments, modules/plus and admin-payments.
+ *   lib/api.ts
+ *   lib/insights-api.ts
+ *   lib/endpoints.ts
+ *   server/src/modules/payments
+ *   server/src/modules/plus
+ *   server/src/modules/admin
  */
 
 import { apiRequest } from "./api";
-import type { InsightsOverview } from "./insights-api";
-import type { Page, PageParams } from "./endpoints";
 
-const A = { auth: true } as const;
+import type {
+  InsightsOverview,
+} from "./insights-api";
 
-export type PlanCode = "plus_month" | "plus_year";
+import type {
+  Page,
+  PageParams,
+} from "./endpoints";
+
+const A = {
+  auth: true,
+} as const;
+
+/* ------------------------------------------------------------------ */
+/* Plans and payment status                                             */
+/* ------------------------------------------------------------------ */
+
+export type PlanCode =
+  | "plus_month"
+  | "plus_year";
 
 export type PaymentStatus =
   | "pending"
@@ -48,12 +67,14 @@ export type PaymentStatus =
 export interface PlansResponse {
   enabled: boolean;
   mode: "off" | "simulated" | "daraja";
+
   plans: Array<{
     code: PlanCode;
     title: string;
     months: number;
     priceKes: number;
   }>;
+
   perks: string[];
 }
 
@@ -63,11 +84,17 @@ export interface PlusStatus {
   grantedByAdmin: boolean;
 }
 
+/* ------------------------------------------------------------------ */
+/* Entitlements and aggregate usage                                     */
+/* ------------------------------------------------------------------ */
+
 export interface PlusEntitlements {
   plus: boolean;
   plusUntil: string | null;
+
   insightsMaxDays: number;
   csvExport: boolean;
+
   collectionsMax: number;
   collectionMarksMax: number;
 }
@@ -76,6 +103,7 @@ export interface PlusUsage {
   collectionsUsed: number;
   markAssociations: number;
   largestCollectionMarkCount: number;
+
   collectionsRemaining: number;
   marksRemainingInLargestCollection: number;
 }
@@ -85,13 +113,57 @@ export interface PlusEntitlementsResponse {
   usage: PlusUsage;
 }
 
+/* ------------------------------------------------------------------ */
+/* Individual collection capacity                                      */
+/* ------------------------------------------------------------------ */
+
+export interface CollectionCapacityItem {
+  id: string;
+  title: string;
+
+  visibility: string;
+  moderationStatus: string;
+
+  markCount: number;
+  markLimit: number;
+  remaining: number;
+  usagePercent: number;
+
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CollectionCapacityResponse {
+  entitlements: {
+    plus: boolean;
+    collectionsMax: number;
+    collectionMarksMax: number;
+  };
+
+  summary: {
+    collectionsUsed: number;
+    totalMarkAssociations: number;
+    collectionsAtOrAbove80: number;
+    collectionsOverLimit: number;
+  };
+
+  collections: CollectionCapacityItem[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Payment records                                                      */
+/* ------------------------------------------------------------------ */
+
 export interface PaymentView {
   id: string;
   planCode: PlanCode;
   amountKes: number;
+
   status: PaymentStatus;
+
   receipt: string | null;
   resultDesc: string | null;
+
   createdAt: string;
   paidAt: string | null;
 }
@@ -99,13 +171,18 @@ export interface PaymentView {
 export interface AdminPaymentRow {
   id: string;
   username: string;
+
   planCode: PlanCode;
   amountKes: number;
+
   status: PaymentStatus;
+
   receipt: string | null;
   phoneLast4: string | null;
   resultDesc: string | null;
+
   provider: string;
+
   createdAt: string;
   paidAt: string | null;
 }
@@ -114,12 +191,18 @@ export interface PaymentsSummary {
   paidLast30Days: number;
   revenueLast30DaysKes: number;
   unpaidLast30Days: number;
+
   pendingNow: number;
   activeMembers: number;
+
   mode: string;
   usable: boolean;
   problems: string[];
 }
+
+/* ------------------------------------------------------------------ */
+/* Member payment API                                                   */
+/* ------------------------------------------------------------------ */
 
 export const paymentsApi = {
   plans: () =>
@@ -143,6 +226,12 @@ export const paymentsApi = {
       A,
     ),
 
+  collectionCapacity: () =>
+    apiRequest<CollectionCapacityResponse>(
+      "/plus/collections",
+      A,
+    ),
+
   checkout: (
     plan: PlanCode,
     phone: string,
@@ -156,7 +245,10 @@ export const paymentsApi = {
       {
         ...A,
         method: "POST",
-        body: { plan, phone },
+        body: {
+          plan,
+          phone,
+        },
       },
     ),
 
@@ -180,19 +272,29 @@ export const paymentsApi = {
       {
         ...A,
         method: "POST",
-        body: { outcome },
+        body: {
+          outcome,
+        },
       },
     ),
 
-  plusInsights: (days: 60 | 90) =>
+  plusInsights: (
+    days: 60 | 90,
+  ) =>
     apiRequest<InsightsOverview>(
       "/plus/insights",
       {
         ...A,
-        query: { days },
+        query: {
+          days,
+        },
       },
     ),
 };
+
+/* ------------------------------------------------------------------ */
+/* Administrator payment API                                           */
+/* ------------------------------------------------------------------ */
 
 export const adminPaymentsApi = {
   summary: () =>
