@@ -2,7 +2,7 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: server/src/modules/collections/collections.ts
- * STATUS: UPDATED - collaborative collections and collaborator mark permissions.
+ * STATUS: UPDATED - applies Free and Plus collection entitlements.
  *
  * PURPOSE:
  *   Collections: named lists of marks that members can keep private,
@@ -15,6 +15,12 @@
  *   - Only owners can edit collection details, delete collections,
  *     or manage collaborators.
  *   - Mark visibility remains independent of collection visibility.
+ *
+ * ENTITLEMENTS:
+ *   - Free: 50 collections, 500 marks per collection.
+ *   - Plus: 200 collections, 2,000 marks per collection.
+ *   - Membership limits are read from the central entitlement service.
+ *   - Collaborator additions use the collection owner's membership.
  *
  * SECURITY:
  *   - Collection visibility is enforced in SQL.
@@ -36,6 +42,7 @@ import {
   writeLimiter,
 } from "../../middleware/security-middleware";
 import { sanitizeUserText } from "../../security/security-core";
+import { getEntitlements } from "../../lib/entitlements";
 import {
   applyCursor,
   buildPage,
@@ -55,9 +62,6 @@ import { adminCollectionsRouter } from "../admin/admin-collections";
 import { collectionCollaborationRouter } from "./collection-collaboration";
 
 export const collectionsRouter = Router();
-
-const MAX_COLLECTIONS = 50;
-const MAX_MARKS_PER_COLLECTION = 500;
 
 const getQuery = <T>(req: Request): T =>
   req.query as unknown as T;
@@ -422,6 +426,56 @@ async function countCollectionMarks(id: string): Promise<number> {
   return result.rows[0]?.n ?? 0;
 }
 
+/**
+ * Checks whether a collection already contains a mark.
+ *
+ * Duplicate associations do not consume additional capacity.
+ */
+async function collectionAlreadyContainsMark(
+  collectionId: string,
+  markId: string,
+): Promise<boolean> {
+  const result = await query(
+    `SELECT 1
+       FROM collection_marks
+      WHERE collection_id = $1::uuid
+        AND mark_id = $2::uuid`,
+    [collectionId, markId],
+  );
+
+  return Boolean(result.rowCount);
+}
+
+/**
+ * Checks the collection owner's plan before adding a mark.
+ *
+ * This is deliberately based on the collection owner, not the
+ * currently authenticated collaborator.
+ */
+async function assertCollectionHasCapacity(
+  collectionId: string,
+  collectionOwnerId: string,
+  markId: string,
+): Promise<void> {
+  const alreadyContains = await collectionAlreadyContainsMark(
+    collectionId,
+    markId,
+  );
+
+  if (alreadyContains) return;
+
+  const entitlements = await getEntitlements(collectionOwnerId);
+  const currentCount = await countCollectionMarks(collectionId);
+
+  if (currentCount >= entitlements.collectionMarksMax) {
+    throw new HttpError(
+      409,
+      `A collection can hold up to ${entitlements.collectionMarksMax} marks on its owner's plan.`,
+      "limit_reached",
+    );
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Lists                                                               */
 /* ------------------------------------------------------------------ */
@@ -632,6 +686,8 @@ collectionsRouter.post(
     if (add.length > 0) {
       await assertCanViewMark(markId, me);
 
+      const entitlements = await getEntitlements(me);
+
       const full = await query(
         `SELECT 1
            FROM collection_marks
@@ -639,13 +695,13 @@ collectionsRouter.post(
           GROUP BY collection_id
          HAVING count(*) >= $2
             AND NOT bool_or(mark_id = $3::uuid)`,
-        [add, MAX_MARKS_PER_COLLECTION, markId],
+        [add, entitlements.collectionMarksMax, markId],
       );
 
       if (full.rowCount) {
         throw new HttpError(
-          400,
-          `A collection can hold up to ${MAX_MARKS_PER_COLLECTION} marks.`,
+          409,
+          `A collection can hold up to ${entitlements.collectionMarksMax} marks on your current plan.`,
           "limit_reached",
         );
       }
@@ -706,6 +762,8 @@ collectionsRouter.post(
     const me = req.auth!.userId;
     const body = getBody<z.infer<typeof createSchema>>(req);
 
+    const entitlements = await getEntitlements(me);
+
     const count = await query<{ n: number }>(
       `SELECT count(*)::int AS n
          FROM collections
@@ -713,10 +771,10 @@ collectionsRouter.post(
       [me],
     );
 
-    if ((count.rows[0]?.n ?? 0) >= MAX_COLLECTIONS) {
+    if ((count.rows[0]?.n ?? 0) >= entitlements.collectionsMax) {
       throw new HttpError(
-        400,
-        `You can have up to ${MAX_COLLECTIONS} collections.`,
+        409,
+        `Your current plan allows up to ${entitlements.collectionsMax} collections.`,
         "limit_reached",
       );
     }
@@ -983,13 +1041,26 @@ collectionsRouter.post(
     // Collaboration does not grant access to private marks.
     await assertCanViewMark(markId, me);
 
-    if ((await countCollectionMarks(id)) >= MAX_MARKS_PER_COLLECTION) {
-      throw new HttpError(
-        400,
-        `A collection can hold up to ${MAX_MARKS_PER_COLLECTION} marks.`,
-        "limit_reached",
-      );
+    // The collection owner's membership controls capacity, including
+    // when an accepted collaborator adds a mark.
+    const ownerResult = await query<{ owner_id: string }>(
+      `SELECT owner_id
+         FROM collections
+        WHERE id = $1::uuid`,
+      [id],
+    );
+
+    const collectionOwnerId = ownerResult.rows[0]?.owner_id;
+
+    if (!collectionOwnerId) {
+      throw new HttpError(404, "Collection not found.", "not_found");
     }
+
+    await assertCollectionHasCapacity(
+      id,
+      collectionOwnerId,
+      markId,
+    );
 
     const inserted = await query(
       `INSERT INTO collection_marks (collection_id, mark_id)
