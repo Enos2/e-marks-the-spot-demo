@@ -1,0 +1,169 @@
+
+/**
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-export.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for the Personal Travel Export Center.
+ *
+ * DETAILED EXPLANATION:
+ *   Styles the summary cards, filters, export format cards,
+ *   coordinate privacy option and export notes.
+ *   Uses existing application colour variables and card conventions.
+ */
+
+.travel-export-page {
+  min-width: 0;
+}
+
+.travel-export-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-export-summary-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.travel-export-summary-card strong {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.travel-export-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.travel-export-section-heading h2,
+.travel-export-page h2 {
+  margin: 0;
+}
+
+.travel-export-section-heading p {
+  margin: 5px 0 0;
+}
+
+.travel-export-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.travel-export-filters .field {
+  min-width: 0;
+}
+
+.travel-export-coordinate-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.travel-export-coordinate-option input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+  accent-color: var(--brand);
+}
+
+.travel-export-coordinate-option > span {
+  display: grid;
+  gap: 4px;
+}
+
+.travel-export-format-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.travel-export-format {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+}
+
+.travel-export-format-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.travel-export-format h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.travel-export-format p {
+  margin: 7px 0 0;
+  line-height: 1.5;
+}
+
+.travel-export-extension {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.travel-export-format .btn {
+  align-self: flex-start;
+}
+
+.travel-export-notes {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-left: 21px;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .travel-export-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-export-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .travel-export-format-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .travel-export-section-heading {
+    flex-direction: column;
+  }
+
+  .travel-export-section-heading .btn {
+    align-self: flex-start;
+  }
+
+  .travel-export-summary-card {
+    padding: 12px;
+  }
+}
+
+/* File: web/src/styles/travel-export.css */
+/* End of file */

@@ -1,0 +1,235 @@
+
+/**
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-timeline.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styles for the Personal Travel Timeline.
+ *
+ * DETAILED EXPLANATION:
+ *   Styles timeline summary cards, search filters, month groups,
+ *   date markers and individual memory entries.
+ */
+
+.travel-timeline-page {
+  min-width: 0;
+}
+
+.travel-timeline-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-timeline-stat {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.travel-timeline-stat strong {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.travel-timeline-filter-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.travel-timeline-filter-heading h2,
+.travel-timeline-results-heading h2 {
+  margin: 0;
+}
+
+.travel-timeline-filter-heading p {
+  margin: 5px 0 0;
+}
+
+.travel-timeline-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.travel-timeline-search {
+  grid-column: 1 / -1;
+}
+
+.travel-timeline-filters .field {
+  min-width: 0;
+}
+
+.travel-timeline-filter-result {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.travel-timeline-groups {
+  display: grid;
+  gap: 28px;
+}
+
+.travel-timeline-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.travel-timeline-month {
+  display: grid;
+  gap: 16px;
+}
+
+.travel-timeline-month-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.travel-timeline-month-heading h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.travel-timeline-month-heading p {
+  margin: 5px 0 0;
+}
+
+.travel-timeline-month-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.travel-timeline-track {
+  display: grid;
+  gap: 20px;
+}
+
+.travel-timeline-entry {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.travel-timeline-date {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 15px;
+}
+
+.travel-timeline-date::after {
+  position: absolute;
+  top: 0;
+  right: -22px;
+  bottom: -36px;
+  width: 1px;
+  background: var(--border);
+  content: "";
+}
+
+.travel-timeline-entry:last-child .travel-timeline-date::after {
+  display: none;
+}
+
+.travel-timeline-date span {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface, var(--bg));
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.travel-timeline-entry-content {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.travel-timeline-entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+
+.travel-timeline-entry-footer .muted {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .travel-timeline-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-timeline-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .travel-timeline-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .travel-timeline-search {
+    grid-column: auto;
+  }
+
+  .travel-timeline-entry {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .travel-timeline-date::after {
+    right: -15px;
+  }
+
+  .travel-timeline-date span {
+    padding: 4px 5px;
+    font-size: 0.72rem;
+  }
+
+  .travel-timeline-entry-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .travel-timeline-filter-heading,
+  .travel-timeline-results-heading {
+    align-items: flex-start;
+  }
+
+  .travel-timeline-summary .card {
+    padding: 12px;
+  }
+}
+
+/* File: web/src/styles/travel-timeline.css */
+/* End of file */

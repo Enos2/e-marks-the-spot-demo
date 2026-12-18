@@ -1,0 +1,404 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-calendar.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for the Travel Calendar page and calendar grid.
+ *
+ * DETAILED EXPLANATION:
+ *   Styles calendar navigation, daily activity indicators, monthly summaries,
+ *   year selection, selected-day memories and responsive layouts.
+ */
+
+.travel-calendar-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-calendar-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-calendar-metric {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.travel-calendar-metric > span {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.travel-calendar-metric > strong {
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-calendar-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: start;
+  gap: 14px;
+}
+
+.travel-calendar-panel,
+.travel-calendar-year-panel,
+.travel-calendar-selected {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.travel-calendar-month-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.travel-calendar-month-heading h2,
+.travel-calendar-year-panel h2,
+.travel-calendar-selected-heading h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.travel-calendar-month-heading p,
+.travel-calendar-year-panel > p,
+.travel-calendar-selected-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.travel-calendar-navigation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.travel-calendar-navigation .btn {
+  min-width: 38px;
+}
+
+.travel-calendar-grid {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.travel-calendar-weekdays,
+.travel-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.travel-calendar-weekdays span {
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.travel-calendar-empty-day {
+  min-height: 65px;
+}
+
+.travel-calendar-day {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 65px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    background 150ms ease;
+}
+
+.travel-calendar-day:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.travel-calendar-day > span {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.travel-calendar-day > small {
+  font-size: 0.65rem;
+  font-weight: 750;
+}
+
+.travel-calendar-day.activity-1 {
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+}
+
+.travel-calendar-day.activity-2 {
+  background: color-mix(in srgb, var(--brand) 20%, var(--surface));
+}
+
+.travel-calendar-day.activity-3 {
+  background: color-mix(in srgb, var(--brand) 34%, var(--surface));
+}
+
+.travel-calendar-day.activity-4 {
+  background: color-mix(in srgb, var(--brand) 48%, var(--surface));
+}
+
+.travel-calendar-day.is-selected {
+  border: 2px solid var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+.travel-calendar-day.is-today > span {
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.travel-calendar-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.67rem;
+}
+
+.travel-calendar-legend i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.travel-calendar-legend .activity-legend-1 {
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+}
+
+.travel-calendar-legend .activity-legend-2 {
+  background: color-mix(in srgb, var(--brand) 20%, var(--surface));
+}
+
+.travel-calendar-legend .activity-legend-3 {
+  background: color-mix(in srgb, var(--brand) 34%, var(--surface));
+}
+
+.travel-calendar-legend .activity-legend-4 {
+  background: color-mix(in srgb, var(--brand) 48%, var(--surface));
+}
+
+.travel-calendar-month-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.travel-calendar-month-summary .travel-calendar-metric {
+  padding: 10px;
+  background: var(--surface-2);
+}
+
+.travel-calendar-month-summary .travel-calendar-metric > strong {
+  font-size: 1rem;
+}
+
+.travel-calendar-year-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.travel-calendar-years {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.travel-calendar-years button {
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.travel-calendar-years button:hover,
+.travel-calendar-years button.active {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+}
+
+.travel-calendar-date-range {
+  display: grid;
+  gap: 5px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.travel-calendar-date-range span {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.travel-calendar-date-range strong {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-calendar-selected {
+  display: grid;
+  gap: 16px;
+}
+
+.travel-calendar-selected-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.travel-calendar-eyebrow {
+  display: inline-block;
+  margin-bottom: 7px;
+  color: var(--brand);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.travel-calendar-mark-link {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .travel-calendar-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .travel-calendar-year-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .travel-calendar-year-panel h2,
+  .travel-calendar-year-panel > p {
+    grid-column: 1 / -1;
+  }
+
+  .travel-calendar-years {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .travel-calendar-date-range {
+    min-width: 180px;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .travel-calendar-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-calendar-panel,
+  .travel-calendar-year-panel,
+  .travel-calendar-selected {
+    padding: 13px;
+  }
+
+  .travel-calendar-weekdays,
+  .travel-calendar-days {
+    gap: 4px;
+  }
+
+  .travel-calendar-day {
+    min-height: 52px;
+    border-radius: 7px;
+  }
+
+  .travel-calendar-day > span {
+    font-size: 0.78rem;
+  }
+
+  .travel-calendar-day > small {
+    font-size: 0.58rem;
+  }
+
+  .travel-calendar-empty-day {
+    min-height: 52px;
+  }
+
+  .travel-calendar-month-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .travel-calendar-year-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .travel-calendar-year-panel h2,
+  .travel-calendar-year-panel > p {
+    grid-column: auto;
+  }
+
+  .travel-calendar-years {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .travel-calendar-date-range {
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .travel-calendar-navigation {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* File: web/src/styles/travel-calendar.css */
+/* End of file */
