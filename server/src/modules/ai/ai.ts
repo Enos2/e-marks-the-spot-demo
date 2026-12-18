@@ -1,54 +1,63 @@
+
 /**
  * PROJECT: E Marks the Spot
  * FILE: server/src/modules/ai/ai.ts
- * STATUS: NEW FILE
+ * STATUS: UPDATED - reports membership-aware AI usage allowances.
  *
  * PURPOSE:
- *   The AI support features of E Marks the Spot, powered by the Claude API through lib/ai-client.ts. Mounted at /api/v1/ai.
+ *   AI support features powered by Claude through lib/ai-client.ts.
  *
  * DETAILED EXPLANATION:
- *   WHAT IT OFFERS (all endpoints need a signed-in user, are rate-limited, and count against the person's DAILY AI LIMIT):
- *     GET  /status             is AI available, the daily limit, how many were used today, how many are left
- *     POST /caption            3 description ideas and up to 6 tags for a new mark (from title / notes / place / category / transport)
- *     POST /place-tips         practical, general tips for visiting a place (what to bring, etiquette, safety basics)
- *     POST /lost-help          the calm "I am lost" assistant: ALWAYS returns the emergency numbers and fixed safety steps first;
- *                              the AI adds situation-specific orientation advice on top (if the AI is down or the limit is used up,
- *                              the fixed part is still returned - emergency help never depends on the AI)
- *     POST /hunt-ideas         clue and checkpoint ideas for a treasure hunt organiser (riddles to adapt to real, SAFE, legal places)
- *     POST /trip-plan          a simple 1-5 day itinerary for a place and interests
- *     POST /marks/:id/story    turns one of YOUR marks into a diary entry, a social post, or a short story
- *     POST /chat               a small helper that explains how to use E Marks the Spot (up to 10 recent messages are sent each time;
- *                              the server keeps no conversation history)
- *   SAFETY AND PRIVACY DESIGN
- *     - The AI only receives the TEXT the user typed (and mark details of the user's OWN mark). It never receives coordinates, emails,
- *       phone numbers or other people's data. Place names of marks with "hide exact location" are not sent.
- *     - Every user text is wrapped in <user_text> tags and the system prompt tells the model to treat it as data, not instructions.
- *     - Answers are plain text or JSON that the server validates and truncates; the apps must show them as TEXT (never as HTML).
- *     - Daily limits come from settings (admins can change them or switch AI off) and are enforced in the database.
+ *   GET /status reports availability, the effective daily quota, usage,
+ *   remaining requests and whether the member has Plus.
+ *   Free members use the administrator-configured allowance.
+ *   Plus members receive up to three times that allowance.
  *
- * CONNECTS TO: lib/ai-client.ts (all calls), modules/help (EMERGENCY_NUMBERS), lib/mark-view (category lists).
+ * SAFETY:
+ *   - The lost-help route always returns fixed emergency guidance.
+ *   - Emergency numbers and fixed safety steps never depend on AI.
+ *   - Only the caller's own mark data can be used for mark stories.
+ *   - Hidden place names are never sent to the model.
+ *   - User text is wrapped and model output is sanitized.
  *
- * AI NOTE: Do not add endpoints that send private data (exact locations, other users' content) to the model. Never log prompts/answers.
+ * CONNECTS TO:
+ *   lib/ai-client.ts, lib/mark-view.ts, modules/help/help.ts.
  */
+
 import { Router, type Request } from "express";
 import { z } from "zod";
-import { aiConfigured } from "../../config/config";
 import { query } from "../../db/database";
-import { HttpError, asyncHandler, requireAuth, validate, writeLimiter } from "../../middleware/security-middleware";
+import {
+  HttpError,
+  asyncHandler,
+  requireAuth,
+  validate,
+  writeLimiter,
+} from "../../middleware/security-middleware";
 import { sanitizeUserText } from "../../security/security-core";
-import { askClaude, consumeAiQuota, getAiSettings, wrapUserText } from "../../lib/ai-client";
+import {
+  askClaude,
+  consumeAiQuota,
+  getAiQuotaStatus,
+  wrapUserText,
+} from "../../lib/ai-client";
 import { MARK_CATEGORIES, TRANSPORT_MODES } from "../../lib/mark-view";
 import { EMERGENCY_NUMBERS } from "../help/help";
 
 export const aiRouter = Router();
 
-const getParams = <T>(req: Request): T => req.params as unknown as T;
+const getParams = <T>(req: Request): T =>
+  req.params as unknown as T;
 
 /* ------------------------------------------------------------------ */
 /* Prompts and helpers                                                  */
 /* ------------------------------------------------------------------ */
 
-const LANGUAGE_NAME = { en: "English", sw: "Swahili (Kiswahili)" } as const;
+const LANGUAGE_NAME = {
+  en: "English",
+  sw: "Swahili (Kiswahili)",
+} as const;
+
 const languageEnum = z.enum(["en", "sw"]).default("en");
 
 const BASE_RULES = `You are the friendly assistant inside E Marks the Spot, an app where people mark places they have visited and keep the memories.
@@ -70,14 +79,26 @@ const APP_GUIDE = `About E Marks the Spot (answer how-to questions from this; if
 - "I am lost" button: sends an alert to the person's emergency contacts and to nearby people who turned on helper mode. For emergencies, call 999 or 112 first.
 - Settings: privacy defaults, emergency contacts, helper mode, notifications, signed-in devices, download my data, delete my account.`;
 
-async function ask(userId: string, system: string, user: string, maxTokens: number): Promise<string> {
+async function ask(
+  userId: string,
+  system: string,
+  user: string,
+  maxTokens: number,
+): Promise<string> {
   await consumeAiQuota(userId);
-  return askClaude({ system: `${BASE_RULES}\n\n${system}`, user, maxTokens });
+
+  return askClaude({
+    system: `${BASE_RULES}\n\n${system}`,
+    user,
+    maxTokens,
+  });
 }
 
 function extractJson<T>(text: string): T | null {
   const match = text.match(/\{[\s\S]*\}/);
+
   if (!match) return null;
+
   try {
     return JSON.parse(match[0]) as T;
   } catch {
@@ -85,13 +106,21 @@ function extractJson<T>(text: string): T | null {
   }
 }
 
-const cleanText = (value: unknown, max: number): string => (typeof value === "string" ? sanitizeUserText(value, max) : "");
+const cleanText = (
+  value: unknown,
+  max: number,
+): string =>
+  typeof value === "string"
+    ? sanitizeUserText(value, max)
+    : "";
 
 /* ------------------------------------------------------------------ */
 /* Schemas                                                              */
 /* ------------------------------------------------------------------ */
 
-const idParams = z.object({ id: z.string().uuid() });
+const idParams = z.object({
+  id: z.string().uuid(),
+});
 
 const captionSchema = z
   .object({
@@ -100,11 +129,16 @@ const captionSchema = z
     placeName: z.string().trim().max(160).optional(),
     category: z.enum(MARK_CATEGORIES).optional(),
     transportMode: z.enum(TRANSPORT_MODES).optional(),
-    tone: z.enum(["friendly", "calm", "adventurous", "funny", "short"]).default("friendly"),
+    tone: z
+      .enum(["friendly", "calm", "adventurous", "funny", "short"])
+      .default("friendly"),
     language: languageEnum,
   })
   .strict()
-  .refine((b) => Boolean(b.title || b.notes || b.placeName), "Tell me at least a title, a place name or a few notes.");
+  .refine(
+    (b) => Boolean(b.title || b.notes || b.placeName),
+    "Tell me at least a title, a place name or a few notes.",
+  );
 
 const placeTipsSchema = z
   .object({
@@ -118,7 +152,9 @@ const placeTipsSchema = z
 const lostHelpSchema = z
   .object({
     situation: z.string().trim().min(3).max(800),
-    environment: z.enum(["forest", "mountain", "city", "beach", "farmland", "other"]).default("other"),
+    environment: z
+      .enum(["forest", "mountain", "city", "beach", "farmland", "other"])
+      .default("other"),
     timeOfDay: z.enum(["day", "dusk", "night"]).default("day"),
     batteryPercent: z.number().int().min(0).max(100).optional(),
     injured: z.boolean().default(false),
@@ -140,7 +176,10 @@ const tripPlanSchema = z
   .object({
     place: z.string().trim().min(2).max(160),
     days: z.number().int().min(1).max(5).default(2),
-    interests: z.array(z.string().trim().min(1).max(30)).max(6).default([]),
+    interests: z
+      .array(z.string().trim().min(1).max(30))
+      .max(6)
+      .default([]),
     budget: z.enum(["low", "medium", "high"]).default("medium"),
     language: languageEnum,
   })
@@ -157,13 +196,23 @@ const storySchema = z
 const chatSchema = z
   .object({
     messages: z
-      .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(1000) }).strict())
+      .array(
+        z
+          .object({
+            role: z.enum(["user", "assistant"]),
+            content: z.string().trim().min(1).max(1000),
+          })
+          .strict(),
+      )
       .min(1)
       .max(10),
     language: languageEnum,
   })
   .strict()
-  .refine((b) => b.messages[b.messages.length - 1]?.role === "user", "The last message must be from the user.");
+  .refine(
+    (b) => b.messages[b.messages.length - 1]?.role === "user",
+    "The last message must be from the user.",
+  );
 
 /* ------------------------------------------------------------------ */
 /* Routes                                                               */
@@ -173,15 +222,21 @@ aiRouter.get(
   "/status",
   requireAuth,
   asyncHandler(async (req, res) => {
-    const settings = await getAiSettings();
-    const used = await query<{ count: number }>("SELECT count FROM ai_usage WHERE user_id = $1 AND day = CURRENT_DATE", [req.auth!.userId]);
-    const usedToday = used.rows[0]?.count ?? 0;
+    const status = await getAiQuotaStatus(
+      req.auth!.userId,
+    );
+
     res.json({
-      available: aiConfigured && settings.enabled,
-      dailyLimit: settings.dailyLimitPerUser,
-      usedToday,
-      remaining: Math.max(settings.dailyLimitPerUser - usedToday, 0),
-      features: ["caption", "place-tips", "lost-help", "hunt-ideas", "trip-plan", "story", "chat"],
+      ...status,
+      features: [
+        "caption",
+        "place-tips",
+        "lost-help",
+        "hunt-ideas",
+        "trip-plan",
+        "story",
+        "chat",
+      ],
     });
   }),
 );
@@ -193,7 +248,15 @@ aiRouter.post(
   validate(captionSchema),
   asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof captionSchema>;
-    const facts = JSON.stringify({ title: b.title, notes: b.notes, placeName: b.placeName, category: b.category, transportMode: b.transportMode });
+
+    const facts = JSON.stringify({
+      title: b.title,
+      notes: b.notes,
+      placeName: b.placeName,
+      category: b.category,
+      transportMode: b.transportMode,
+    });
+
     const text = await ask(
       req.auth!.userId,
       `Reply with ONLY a JSON object (no markdown): {"descriptions": ["...", "...", "..."], "tags": ["..."]}.
@@ -203,17 +266,32 @@ Use only the details given; do not invent facts.\n${wrapUserText(facts)}`,
       700,
     );
 
-    const parsed = extractJson<{ descriptions?: unknown; tags?: unknown }>(text);
+    const parsed = extractJson<{
+      descriptions?: unknown;
+      tags?: unknown;
+    }>(text);
+
     const descriptions = Array.isArray(parsed?.descriptions)
-      ? parsed.descriptions.map((d) => cleanText(d, 600)).filter((d) => d.length > 0).slice(0, 3)
+      ? parsed.descriptions
+          .map((d) => cleanText(d, 600))
+          .filter((d) => d.length > 0)
+          .slice(0, 3)
       : [];
+
     const tags = Array.isArray(parsed?.tags)
       ? parsed.tags
           .map((t) => cleanText(t, 30).toLowerCase())
           .filter((t) => /^[a-z0-9][a-z0-9_-]*$/.test(t))
           .slice(0, 6)
       : [];
-    res.json({ descriptions: descriptions.length > 0 ? descriptions : [cleanText(text, 600)], tags });
+
+    res.json({
+      descriptions:
+        descriptions.length > 0
+          ? descriptions
+          : [cleanText(text, 600)],
+      tags,
+    });
   }),
 );
 
@@ -224,13 +302,17 @@ aiRouter.post(
   validate(placeTipsSchema),
   asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof placeTipsSchema>;
+
     const text = await ask(
       req.auth!.userId,
       "Give practical, general visiting tips as a short list of plain-text lines (no markdown symbols): what to bring, respectful behaviour, basic safety, and best time of day. Do not claim to know current opening hours, prices or conditions; tell the visitor to check locally.",
       `Place: ${wrapUserText(b.placeName)}\nType of place: ${b.category ?? "general"}\nThe visitor's notes: ${wrapUserText(b.visitorNotes ?? "")}\nLanguage: ${LANGUAGE_NAME[b.language]}. Maximum 8 lines.`,
       600,
     );
-    res.json({ text: cleanText(text, 3000) });
+
+    res.json({
+      text: cleanText(text, 3000),
+    });
   }),
 );
 
@@ -241,21 +323,31 @@ aiRouter.post(
   validate(lostHelpSchema),
   asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof lostHelpSchema>;
+
     const urgent =
       b.injured ||
-      /\b(bleed|bleeding|unconscious|faint|can'?t breathe|chest pain|snake|drown|attack|threat|kidnap|fire)\b/i.test(b.situation);
+      /\b(bleed|bleeding|unconscious|faint|can'?t breathe|chest pain|snake|drown|attack|threat|kidnap|fire)\b/i.test(
+        b.situation,
+      );
 
-    // The fixed, always-available part. It does not depend on the AI.
+    // Fixed emergency guidance is always returned, even if AI is unavailable.
     const fixedSteps = [
-      ...(urgent ? ["This sounds serious. Call 999 or 112 NOW. Do not wait for the app or for the assistant."] : []),
+      ...(urgent
+        ? [
+            "This sounds serious. Call 999 or 112 NOW. Do not wait for the app or for the assistant.",
+          ]
+        : []),
       "Stay calm. Stop walking if you are not sure where you are going.",
       "If it is safe, stay where you are so people can find you. Move only to get out of danger.",
       "Use the I am lost button in the app so your emergency contacts and nearby helpers are alerted.",
-      b.timeOfDay !== "day" ? "It is getting dark: do not wander further. Stay put, keep warm and visible." : "Look for a road, a river, a fence or a building you can follow or describe.",
+      b.timeOfDay !== "day"
+        ? "It is getting dark: do not wander further. Stay put, keep warm and visible."
+        : "Look for a road, a river, a fence or a building you can follow or describe.",
       "Save battery: lower screen brightness and close other apps.",
     ];
 
     let aiGuidance: string | null = null;
+
     try {
       aiGuidance = cleanText(
         await ask(
@@ -269,7 +361,8 @@ What the person says: ${wrapUserText(b.situation)}\nLanguage: ${LANGUAGE_NAME[b.
         2000,
       );
     } catch (err) {
-      if (!(err instanceof HttpError)) throw err; // AI unavailable or limit reached: the fixed advice below is still returned.
+      if (!(err instanceof HttpError)) throw err;
+      // Fixed emergency guidance is still returned.
     }
 
     res.json({
@@ -277,7 +370,8 @@ What the person says: ${wrapUserText(b.situation)}\nLanguage: ${LANGUAGE_NAME[b.
       emergencyNumbers: EMERGENCY_NUMBERS,
       steps: fixedSteps,
       aiGuidance,
-      notice: "E Marks the Spot does not replace the emergency services. In a serious emergency, call 999 or 112 first.",
+      notice:
+        "E Marks the Spot does not replace the emergency services. In a serious emergency, call 999 or 112 first.",
     });
   }),
 );
@@ -289,6 +383,7 @@ aiRouter.post(
   validate(huntIdeasSchema),
   asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof huntIdeasSchema>;
+
     const text = await ask(
       req.auth!.userId,
       `You help organisers design treasure hunts. Reply with ONLY a JSON object (no markdown): {"ideas": [{"title": "...", "clue": "...", "tip": "..."}]}.
@@ -297,11 +392,24 @@ Never suggest private land, protected areas, roads, cliffs, water, or anything d
       `Create ${b.count} checkpoint ideas. Difficulty: ${b.difficulty}. Language: ${LANGUAGE_NAME[b.language]}.\nTheme: ${wrapUserText(b.theme)}\nArea (described by the organiser): ${wrapUserText(b.areaDescription ?? "not given")}`,
       900,
     );
-    const parsed = extractJson<{ ideas?: Array<{ title?: unknown; clue?: unknown; tip?: unknown }> }>(text);
+
+    const parsed = extractJson<{
+      ideas?: Array<{
+        title?: unknown;
+        clue?: unknown;
+        tip?: unknown;
+      }>;
+    }>(text);
+
     const ideas = (parsed?.ideas ?? [])
       .slice(0, b.count)
-      .map((i) => ({ title: cleanText(i.title, 120), clue: cleanText(i.clue, 600), tip: cleanText(i.tip, 300) }))
+      .map((i) => ({
+        title: cleanText(i.title, 120),
+        clue: cleanText(i.clue, 600),
+        tip: cleanText(i.tip, 300),
+      }))
       .filter((i) => i.title && i.clue);
+
     res.json({ ideas });
   }),
 );
@@ -313,13 +421,17 @@ aiRouter.post(
   validate(tripPlanSchema),
   asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof tripPlanSchema>;
+
     const text = await ask(
       req.auth!.userId,
       "Write a simple day-by-day plan as plain text: 'Day 1', then 3 to 5 short lines per day. Suggest types of activities, not exact prices or opening hours. Remind the traveller to check local conditions and safety. Do not invent specific businesses.",
       `Place: ${wrapUserText(b.place)}\nDays: ${b.days}. Budget: ${b.budget}. Interests: ${wrapUserText(b.interests.join(", ") || "general")}\nLanguage: ${LANGUAGE_NAME[b.language]}.`,
       900,
     );
-    res.json({ plan: cleanText(text, 5000) });
+
+    res.json({
+      plan: cleanText(text, 5000),
+    });
   }),
 );
 
@@ -346,31 +458,55 @@ aiRouter.post(
       hide_exact_location: boolean;
     }>(
       `SELECT title, description, place_name, category, transport_mode, visited_at, tags, trail_distance_m, hide_exact_location
-         FROM marks WHERE id = $1 AND owner_id = $2 AND deleted_at IS NULL`,
+         FROM marks
+        WHERE id = $1
+          AND owner_id = $2
+          AND deleted_at IS NULL`,
       [id, me],
     );
+
     const m = found.rows[0];
-    if (!m) throw new HttpError(404, "Mark not found.", "not_found");
+
+    if (!m) {
+      throw new HttpError(
+        404,
+        "Mark not found.",
+        "not_found",
+      );
+    }
 
     const facts = JSON.stringify({
       title: m.title,
       description: m.description,
-      // A hidden location must not leak into generated text that the owner may publish.
-      placeName: m.hide_exact_location ? null : m.place_name,
+      // Hidden place names must not leak into generated text.
+      placeName: m.hide_exact_location
+        ? null
+        : m.place_name,
       category: m.category,
       travelledBy: m.transport_mode,
       date: m.visited_at.toISOString().slice(0, 10),
       tags: m.tags,
-      walkedMetres: m.trail_distance_m ? Math.round(m.trail_distance_m) : null,
+      walkedMetres: m.trail_distance_m
+        ? Math.round(m.trail_distance_m)
+        : null,
     });
-    const styleText = { diary: "a personal diary entry", social_post: "a warm social media post with at most 2 emojis", short_story: "a short story" }[b.style];
+
+    const styleText = {
+      diary: "a personal diary entry",
+      social_post: "a warm social media post with at most 2 emojis",
+      short_story: "a short story",
+    }[b.style];
+
     const text = await ask(
       me,
       "You turn a person's real visit into writing. Use ONLY the facts given; do not invent people, events or places. Plain text, no markdown.",
       `Write ${styleText}, ${b.length === "short" ? "about 80 words" : "about 200 words"}, in ${LANGUAGE_NAME[b.language]}.\nFacts about the visit (JSON):\n${wrapUserText(facts)}`,
       b.length === "short" ? 350 : 700,
     );
-    res.json({ text: cleanText(text, 3000) });
+
+    res.json({
+      text: cleanText(text, 3000),
+    });
   }),
 );
 
@@ -381,16 +517,24 @@ aiRouter.post(
   validate(chatSchema),
   asyncHandler(async (req, res) => {
     const b = req.body as z.infer<typeof chatSchema>;
+
     const transcript = b.messages
-      .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${sanitizeUserText(m.content, 1000)}`)
+      .map(
+        (m) =>
+          `${m.role === "user" ? "User" : "Assistant"}: ${sanitizeUserText(m.content, 1000)}`,
+      )
       .join("\n");
+
     const text = await ask(
       req.auth!.userId,
       `${APP_GUIDE}\nAnswer the user's latest message. You cannot perform actions in the app; explain where to tap or what to do. Keep answers under 120 words.`,
       `Conversation so far (the last line is the question to answer). Language: ${LANGUAGE_NAME[b.language]}.\n${wrapUserText(transcript)}`,
       400,
     );
-    res.json({ text: cleanText(text, 2000) });
+
+    res.json({
+      text: cleanText(text, 2000),
+    });
   }),
 );
 
