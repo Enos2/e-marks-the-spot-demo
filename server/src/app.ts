@@ -2,44 +2,42 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: server/src/app.ts
- * STATUS: UPDATED - mounts collection entitlement enforcement.
+ * STATUS: UPDATED FILE - integrates collection backup restoration.
  *
  * PURPOSE:
- *   Builds the Express application for E Marks the Spot: security layer,
- *   body parsing, request logging, health check, module routes,
- *   404 handling and error handling. Contains NO listen() call.
+ *   Builds the Express application, applies security middleware,
+ *   mounts application modules and configures final error handling.
  *
  * DETAILED EXPLANATION:
- *   ORDER MATTERS:
- *     1. applySecurity() and global rate limiting.
- *     2. JSON parsing, cookies and request logging.
- *     3. Collection activity capture.
- *     4. Collection entitlement guard.
- *     5. Collection activity endpoint and collection routes.
- *     6. Remaining module routers.
- *     7. 404 and error handlers LAST.
+ *   - Applies security and request limits before application routes.
+ *   - Configures JSON parsing, cookies and request logging.
+ *   - Captures collection activity and enforces collection entitlements.
+ *   - Mounts collection activity, transfer and collection routes.
+ *   - Mounts all remaining application modules.
+ *   - Keeps 404 and error handlers at the end.
  *
  * COLLECTION FEATURES:
- *   - Captures successful collection operations.
- *   - Exposes the collection activity timeline endpoint.
- *   - Enforces Free and Plus collection capacity limits before writes.
+ *   - Collection activity capture.
+ *   - Collection entitlement enforcement.
+ *   - Collection activity timeline.
+ *   - Collection backup restoration.
  *
  * AI NOTE:
  *   Keep applySecurity() first and errorHandler last.
- *   Keep collection capture and entitlement enforcement before
- *   the collection routes.
- *   Keep privileged admin mounts before /api/v1/admin.
- *   Keep callback-secret redaction in requestLogger.
+ *   Keep collection middleware before collection routes.
  */
 
 import express, {
   type Application,
   type RequestHandler,
 } from "express";
+
 import cookieParser from "cookie-parser";
+
 import { logger } from "./config/config";
 import { pingDatabase } from "./db/database";
 import { errorCapture } from "./lib/error-capture";
+
 import {
   applySecurity,
   asyncHandler,
@@ -47,16 +45,39 @@ import {
   globalLimiter,
   notFoundHandler,
 } from "./middleware/security-middleware";
-import { adminRouter, publicMetaRouter } from "./modules/admin/admin";
+
+import {
+  adminRouter,
+  publicMetaRouter,
+} from "./modules/admin/admin";
+
 import { adminJobsRouter } from "./modules/admin/admin-jobs";
 import { adminOpsRouter } from "./modules/admin/admin-ops";
 import { adminPaymentsRouter } from "./modules/admin/admin-payments";
+
 import { aiRouter } from "./modules/ai/ai";
 import { authRouter } from "./modules/auth/auth";
-import { collectionActivityRouter } from "./modules/collections/collection-activity";
-import { collectionActivityCapture } from "./modules/collections/collection-activity-capture";
-import { collectionEntitlementGuard } from "./modules/collections/collection-entitlement-guard";
-import { collectionsRouter } from "./modules/collections/collections";
+
+import {
+  collectionActivityRouter,
+} from "./modules/collections/collection-activity";
+
+import {
+  collectionActivityCapture,
+} from "./modules/collections/collection-activity-capture";
+
+import {
+  collectionEntitlementGuard,
+} from "./modules/collections/collection-entitlement-guard";
+
+import {
+  collectionTransferRouter,
+} from "./modules/collections/collection-transfer";
+
+import {
+  collectionsRouter,
+} from "./modules/collections/collections";
+
 import { digestRouter } from "./modules/digest/digest";
 import { feedRouter } from "./modules/feed/feed";
 import { helpRouter } from "./modules/help/help";
@@ -72,19 +93,28 @@ import { socialRouter } from "./modules/social/social";
 import { suggestRouter } from "./modules/suggest/suggest";
 import { usersRouter } from "./modules/users/users";
 
-/** Hides the secret part of the M-Pesa callback address before it is written to the log. */
+/**
+ * Hides the secret part of the M-Pesa callback address
+ * before it is written to the request log.
+ */
 const redactPath = (path: string): string =>
   path.replace(
     /(\/payments\/mpesa\/callback\/)[^/]+/,
     "$1[redacted]",
   );
 
-const requestLogger: RequestHandler = (req, res, next) => {
+const requestLogger: RequestHandler = (
+  req,
+  res,
+  next,
+) => {
   const started = process.hrtime.bigint();
 
   res.on("finish", () => {
     const ms =
-      Number(process.hrtime.bigint() - started) / 1e6;
+      Number(
+        process.hrtime.bigint() - started,
+      ) / 1e6;
 
     logger.info(
       {
@@ -108,13 +138,25 @@ export function createApp(): Application {
   applySecurity(app);
   app.use(globalLimiter);
 
-  // Bigger JSON limit ONLY for marks (footstep trails).
+  /*
+   * Bigger JSON limit ONLY for marks because
+   * footstep trails can require larger payloads.
+   */
   app.use(
     "/api/v1/marks",
-    express.json({ limit: "1mb", strict: true }),
+    express.json({
+      limit: "1mb",
+      strict: true,
+    }),
   );
 
-  app.use(express.json({ limit: "100kb", strict: true }));
+  app.use(
+    express.json({
+      limit: "100kb",
+      strict: true,
+    }),
+  );
+
   app.use(cookieParser());
   app.use(requestLogger);
 
@@ -123,24 +165,29 @@ export function createApp(): Application {
     asyncHandler(async (_req, res) => {
       const database = await pingDatabase();
 
-      res.status(database ? 200 : 503).json({
+      res.status(
+        database ? 200 : 503,
+      ).json({
         status: database ? "ok" : "degraded",
         database,
       });
     }),
   );
 
-  app.get("/api/v1", (_req, res) => {
-    res.json({
-      name: "E Marks the Spot API",
-      version: "1.0.0",
-      status: "ok",
-    });
-  });
+  app.get(
+    "/api/v1",
+    (_req, res) => {
+      res.json({
+        name: "E Marks the Spot API",
+        version: "1.0.0",
+        status: "ok",
+      });
+    },
+  );
 
-  // ---------------------------------------------------------------------
+  // -------------------------------------------------------------------
   // ROUTE MOUNTS
-  // ---------------------------------------------------------------------
+  // -------------------------------------------------------------------
 
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/users", usersRouter);
@@ -148,27 +195,47 @@ export function createApp(): Application {
   app.use("/api/v1/media", mediaRouter);
   app.use("/api/v1/social", socialRouter);
 
-  // Capture successful collection operations before their routers respond.
+  /*
+   * Capture successful collection operations before
+   * their routers respond.
+   */
   app.use(
     "/api/v1/collections",
     collectionActivityCapture,
   );
 
-  // Enforce the collection owner's Free or Plus limits before writes.
-  // This runs before the collection router's route handlers.
+  /*
+   * Enforce collection owner entitlements before
+   * collection write handlers.
+   */
   app.use(
     "/api/v1/collections",
     collectionEntitlementGuard,
   );
 
-  // GET /api/v1/collections/:id/activity
-  // The router uses mergeParams so it can validate and read :id.
+  /*
+   * Collection backup restoration.
+   * The transfer router handles its own authentication,
+   * validation, ownership checks and entitlement checks.
+   */
+  app.use(
+    "/api/v1/collections/transfer",
+    collectionTransferRouter,
+  );
+
+  /*
+   * Collection activity timeline.
+   * This router uses mergeParams to access :id.
+   */
   app.use(
     "/api/v1/collections/:id/activity",
     collectionActivityRouter,
   );
 
-  app.use("/api/v1/collections", collectionsRouter);
+  app.use(
+    "/api/v1/collections",
+    collectionsRouter,
+  );
 
   app.use("/api/v1/preferences", preferencesRouter);
   app.use("/api/v1/feed", feedRouter);
@@ -187,6 +254,10 @@ export function createApp(): Application {
   app.use("/api/v1/admin/ops", adminOpsRouter);
   app.use("/api/v1/admin", adminRouter);
   app.use("/api/v1/meta", publicMetaRouter);
+
+  // -------------------------------------------------------------------
+  // FINAL ERROR HANDLERS
+  // -------------------------------------------------------------------
 
   app.use(notFoundHandler);
   app.use(errorCapture);
