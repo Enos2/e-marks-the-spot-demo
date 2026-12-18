@@ -1,37 +1,144 @@
+
 /**
  * PROJECT: E Marks the Spot
  * FILE: server/src/modules/plus/plus.ts
- * STATUS: NEW FILE
+ * STATUS: UPDATED FILE - adds a live entitlement and collection usage endpoint.
  *
  * PURPOSE:
- *   The features that come with a Plus membership. Mounted at /api/v1/plus.
+ *   Exposes Plus-only features and the signed-in member's current plan usage.
  *
  * DETAILED EXPLANATION:
- *   GET /insights?days=60|90   (Plus only) the same creator insights as /api/v1/insights/overview, for 60 or 90 days (free members are limited to 7, 14 and 30 days there). Counts about the
- *                              member's OWN marks only, never names. The website turns the daily series into a downloadable CSV file in the browser.
- *   Members without Plus get 403 with the code "plus_required" (the website then shows the offer). Nothing about safety or privacy is behind Plus.
+ *   GET /entitlements:
+ *     - Returns the member's current Free or Plus entitlements.
+ *     - Reports the number of collections they own.
+ *     - Reports the total mark associations across their collections.
+ *     - Reports the largest number of marks in any one collection.
+ *     - Does not expose another member's data.
  *
- * CONNECTS TO: lib/entitlements.ts (requirePlus), modules/insights/insights.ts (buildOverview).
+ *   GET /insights?days=60|90:
+ *     - Plus-only extended creator insights.
+ *     - Returns counts about the signed-in member's own marks.
  *
- * AI NOTE: Add a Plus feature by adding a route here behind requirePlus, then list it in PERKS (payments/plans.ts).
+ * SECURITY:
+ *   Both routes require authentication. The usage query is always scoped
+ *   to the authenticated user's ID and never accepts a user ID from input.
+ *
+ * CONNECTS TO:
+ *   lib/entitlements.ts, db/database.ts,
+ *   middleware/security-middleware.ts, modules/insights/insights.ts.
  */
+
 import { Router, type Request } from "express";
 import { z } from "zod";
-import { requirePlus } from "../../lib/entitlements";
-import { asyncHandler, requireAuth, validate } from "../../middleware/security-middleware";
+import { query } from "../../db/database";
+import { getEntitlements, requirePlus } from "../../lib/entitlements";
+import {
+  asyncHandler,
+  requireAuth,
+  validate,
+} from "../../middleware/security-middleware";
 import { buildOverview } from "../insights/insights";
 
 export const plusRouter = Router();
 
-const getQuery = <T>(req: Request): T => req.query as unknown as T;
+const getQuery = <T>(req: Request): T =>
+  req.query as unknown as T;
 
 const daysQuery = z.object({
   days: z.coerce
     .number()
     .int()
-    .refine((value) => [60, 90].includes(value), "days must be 60 or 90")
+    .refine(
+      (value) => [60, 90].includes(value),
+      "days must be 60 or 90",
+    )
     .default(90),
 });
+
+interface CollectionUsageRow {
+  collections_used: number;
+  mark_associations: number;
+  largest_collection_mark_count: number;
+}
+
+/**
+ * Returns the current member's plan limits and actual collection usage.
+ *
+ * The subqueries are scoped to the authenticated owner. Collaborator
+ * contributions do not change the ownership usage reported here.
+ */
+plusRouter.get(
+  "/entitlements",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const userId = req.auth!.userId;
+
+    const [entitlements, usageResult] = await Promise.all([
+      getEntitlements(userId),
+      query<CollectionUsageRow>(
+        `SELECT
+           (
+             SELECT count(*)::int
+               FROM collections c
+              WHERE c.owner_id = $1::uuid
+           ) AS collections_used,
+
+           (
+             SELECT count(*)::int
+               FROM collection_marks cm
+               JOIN collections c
+                 ON c.id = cm.collection_id
+              WHERE c.owner_id = $1::uuid
+           ) AS mark_associations,
+
+           COALESCE(
+             (
+               SELECT max(collection_counts.mark_count)::int
+                 FROM (
+                   SELECT count(*)::int AS mark_count
+                     FROM collection_marks cm
+                     JOIN collections c
+                       ON c.id = cm.collection_id
+                    WHERE c.owner_id = $1::uuid
+                    GROUP BY c.id
+                 ) collection_counts
+             ),
+             0
+           ) AS largest_collection_mark_count`,
+        [userId],
+      ),
+    ]);
+
+    const usage = usageResult.rows[0];
+
+    res.json({
+      entitlements: {
+        plus: entitlements.plus,
+        plusUntil: entitlements.plusUntil,
+        insightsMaxDays: entitlements.insightsMaxDays,
+        csvExport: entitlements.csvExport,
+        collectionsMax: entitlements.collectionsMax,
+        collectionMarksMax: entitlements.collectionMarksMax,
+      },
+      usage: {
+        collectionsUsed: usage?.collections_used ?? 0,
+        markAssociations: usage?.mark_associations ?? 0,
+        largestCollectionMarkCount:
+          usage?.largest_collection_mark_count ?? 0,
+        collectionsRemaining: Math.max(
+          0,
+          entitlements.collectionsMax -
+            (usage?.collections_used ?? 0),
+        ),
+        marksRemainingInLargestCollection: Math.max(
+          0,
+          entitlements.collectionMarksMax -
+            (usage?.largest_collection_mark_count ?? 0),
+        ),
+      },
+    });
+  }),
+);
 
 plusRouter.get(
   "/insights",
@@ -40,7 +147,10 @@ plusRouter.get(
   validate(daysQuery, "query"),
   asyncHandler(async (req, res) => {
     const { days } = getQuery<z.infer<typeof daysQuery>>(req);
-    res.json(await buildOverview(req.auth!.userId, days));
+
+    res.json(
+      await buildOverview(req.auth!.userId, days),
+    );
   }),
 );
 
