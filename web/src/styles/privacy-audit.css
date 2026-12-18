@@ -1,0 +1,316 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/privacy-audit.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for the Privacy & Sharing Audit workspace.
+ *
+ * DETAILED EXPLANATION:
+ *   - Privacy summary cards.
+ *   - Visibility and sharing status indicators.
+ *   - Per-mark privacy controls.
+ *   - Active share-link management.
+ *   - Responsive filters and layouts.
+ *   - Uses the application's existing theme variables.
+ */
+
+.privacy-audit-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.privacy-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.privacy-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.privacy-summary-card > span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.privacy-summary-card strong {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  line-height: 1.2;
+}
+
+.privacy-summary-card small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.privacy-audit-guidance {
+  display: grid;
+  gap: 7px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.privacy-audit-guidance p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.privacy-filter-panel {
+  display: grid;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.privacy-filter-panel h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.privacy-filter-panel p {
+  margin: 5px 0 0;
+}
+
+.privacy-filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.privacy-filter {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.privacy-filter:hover {
+  border-color: var(--accent);
+}
+
+.privacy-filter.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.privacy-audit-list {
+  display: grid;
+  gap: 13px;
+}
+
+.privacy-audit-card {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.privacy-audit-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.privacy-audit-title {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.privacy-audit-title h2 {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.privacy-visibility {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.privacy-visibility-private {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.privacy-visibility-friends {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.privacy-visibility-public {
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.privacy-audit-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.privacy-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.privacy-flag-warning {
+  border-color: #d99a45;
+  color: #b8751e;
+}
+
+.privacy-flag-safe {
+  border-color: #469b70;
+  color: #34865d;
+}
+
+.privacy-audit-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.privacy-audit-controls label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.privacy-audit-controls select {
+  min-width: 145px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.privacy-share-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.privacy-share-section h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.privacy-share-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.privacy-share-details {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.privacy-share-details strong {
+  font-size: 0.85rem;
+}
+
+.privacy-share-row .btn {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 950px) {
+  .privacy-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .privacy-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .privacy-audit-card {
+    padding: 14px;
+  }
+
+  .privacy-audit-card-header {
+    flex-direction: column;
+  }
+
+  .privacy-audit-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .privacy-audit-controls select {
+    width: 100%;
+  }
+
+  .privacy-audit-controls .btn {
+    width: 100%;
+  }
+
+  .privacy-share-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .privacy-share-row .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .privacy-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* File: web/src/styles/privacy-audit.css */
+/* End of file */
