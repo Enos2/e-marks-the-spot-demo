@@ -1,0 +1,571 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/hunt-leaderboards.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for the Hunt Leaderboards dashboard.
+ *
+ * DETAILED EXPLANATION:
+ *   - Summary statistics and the signed-in user's ranking.
+ *   - Overall player standings.
+ *   - Individual hunt ranking cards.
+ *   - Search and filter controls.
+ *   - Responsive desktop, tablet and mobile layouts.
+ *   - Uses the shared application theme variables.
+ */
+
+.hunt-leaderboards-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.hunt-leaderboard-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hunt-leaderboard-stat {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.hunt-leaderboard-stat > span,
+.hunt-leaderboard-stat small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.hunt-leaderboard-stat strong {
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.hunt-leaderboard-stat small {
+  line-height: 1.4;
+}
+
+.hunt-my-ranking {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.5fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid var(--brand);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.hunt-my-ranking > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hunt-my-ranking > div:first-child {
+  gap: 7px;
+}
+
+.hunt-my-ranking span,
+.hunt-my-ranking small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.hunt-my-ranking strong {
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.hunt-my-ranking > div:first-child strong {
+  font-size: 1.8rem;
+}
+
+.hunt-leaderboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hunt-leaderboard-tabs button {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.hunt-leaderboard-tabs button:hover {
+  border-color: var(--brand);
+}
+
+.hunt-leaderboard-tabs button.active {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: white;
+}
+
+.hunt-overall-section,
+.hunt-individual-section {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+
+.hunt-leaderboard-section-heading h2,
+.hunt-leaderboard-toolbar h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.hunt-leaderboard-section-heading p,
+.hunt-leaderboard-toolbar p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.hunt-leaderboard-info {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.hunt-overall-list {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.hunt-overall-header,
+.hunt-overall-row {
+  display: grid;
+  grid-template-columns: 65px minmax(180px, 1fr) repeat(4, minmax(75px, 0.55fr));
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+}
+
+.hunt-overall-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.hunt-overall-row {
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.hunt-overall-row:last-child {
+  border-bottom: 0;
+}
+
+.hunt-overall-row-me {
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+}
+
+.hunt-overall-rank {
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.hunt-overall-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hunt-overall-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.hunt-overall-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hunt-overall-person-name {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hunt-overall-person-name a,
+.hunt-leaderboard-player-info a {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hunt-overall-person-name a:hover,
+.hunt-leaderboard-player-info a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+.hunt-overall-person-name > span,
+.hunt-leaderboard-player-info > span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hunt-overall-metric {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hunt-overall-metric strong {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.hunt-overall-metric span {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.hunt-leaderboard-you {
+  display: inline-flex;
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  color: var(--brand);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.hunt-leaderboard-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 280px);
+  align-items: center;
+  gap: 14px;
+}
+
+.hunt-leaderboard-toolbar input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.hunt-leaderboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hunt-leaderboard-filters button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.hunt-leaderboard-filters button:hover {
+  border-color: var(--brand);
+}
+
+.hunt-leaderboard-filters button.active {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: white;
+}
+
+.hunt-leaderboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.hunt-leaderboard-card {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.hunt-leaderboard-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hunt-leaderboard-card-title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hunt-leaderboard-card-title h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  overflow-wrap: anywhere;
+}
+
+.hunt-leaderboard-card-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+
+.hunt-leaderboard-status {
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.hunt-leaderboard-status.is-active {
+  background: var(--surface-2);
+  color: var(--ok-text, #269b68);
+}
+
+.hunt-leaderboard-status.is-ended {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.hunt-leaderboard-player-count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.hunt-leaderboard-table {
+  display: grid;
+  min-width: 0;
+}
+
+.hunt-leaderboard-player {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 7px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hunt-leaderboard-player:last-child {
+  border-bottom: 0;
+}
+
+.hunt-leaderboard-player.is-me {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+}
+
+.hunt-leaderboard-player-rank {
+  font-size: 0.83rem;
+  font-weight: 750;
+}
+
+.hunt-leaderboard-player-info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hunt-leaderboard-player-score {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+}
+
+.hunt-leaderboard-player-score strong {
+  font-size: 0.85rem;
+}
+
+.hunt-leaderboard-player-score span {
+  color: var(--muted);
+  font-size: 0.67rem;
+}
+
+.hunt-leaderboard-player-finds {
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.hunt-leaderboard-empty,
+.hunt-leaderboard-more {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.hunt-leaderboard-card-footer {
+  display: flex;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.hunt-leaderboard-empty-action {
+  margin-top: 14px;
+}
+
+@media (max-width: 1050px) {
+  .hunt-overall-header,
+  .hunt-overall-row {
+    grid-template-columns: 48px minmax(150px, 1fr) repeat(4, minmax(60px, 0.5fr));
+    gap: 7px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .hunt-overall-metric span {
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 850px) {
+  .hunt-leaderboard-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hunt-leaderboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hunt-my-ranking {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hunt-my-ranking > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .hunt-overall-header {
+    display: none;
+  }
+
+  .hunt-overall-row {
+    grid-template-columns: 36px minmax(0, 1fr) repeat(2, minmax(55px, auto));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .hunt-overall-metric:nth-of-type(5),
+  .hunt-overall-metric:nth-of-type(6) {
+    display: none;
+  }
+
+  .hunt-leaderboard-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hunt-leaderboard-toolbar input {
+    grid-column: 1;
+  }
+
+  .hunt-leaderboard-player {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+  }
+
+  .hunt-leaderboard-player-finds {
+    display: none;
+  }
+
+  .hunt-leaderboard-player .hunt-leaderboard-you {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .hunt-leaderboard-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hunt-my-ranking {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .hunt-leaderboard-card {
+    padding: 12px;
+  }
+
+  .hunt-leaderboard-card-head {
+    flex-direction: column;
+  }
+
+  .hunt-leaderboard-player-count {
+    align-self: flex-start;
+  }
+
+  .hunt-overall-row {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+  }
+
+  .hunt-overall-metric:nth-of-type(4),
+  .hunt-overall-metric:nth-of-type(5),
+  .hunt-overall-metric:nth-of-type(6) {
+    display: none;
+  }
+}
+
+/* File: web/src/styles/hunt-leaderboards.css */
+/* End of file */

@@ -1,0 +1,443 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/safety-center.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for the Safety Center.
+ *
+ * DETAILED EXPLANATION:
+ *   - Emergency banner and contact numbers.
+ *   - Help request form and status cards.
+ *   - Nearby alerts and response details.
+ *   - Helper preferences and detail workspace.
+ *   - Uses global theme variables for light and dark themes.
+ */
+
+/* Main page */
+
+.safety-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.safety-section-title {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.safety-section-title h2 {
+  margin: 0;
+}
+
+.safety-section-title p {
+  margin: 0;
+}
+
+/* Emergency banner */
+
+.safety-emergency-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 22px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+.safety-emergency-banner h2 {
+  margin: 0 0 6px;
+  color: var(--danger-text, var(--accent));
+}
+
+.safety-emergency-banner p {
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+.safety-emergency-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.safety-emergency-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.safety-emergency-numbers a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+}
+
+/* Panels and forms */
+
+.safety-panel,
+.safety-detail-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.safety-create-panel {
+  border-top: 4px solid var(--accent);
+}
+
+.safety-form {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.safety-form textarea,
+.safety-offer-form textarea {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.safety-form select,
+.safety-offer-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.safety-form textarea:focus,
+.safety-form select:focus,
+.safety-offer-form textarea:focus,
+.safety-offer-form select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+/* Statistics */
+
+.safety-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.safety-stats article {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.safety-stats strong {
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+
+.safety-stats span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Request cards */
+
+.safety-card-list {
+  display: grid;
+  gap: 12px;
+}
+
+.safety-request-card,
+.safety-response-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.safety-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.safety-card-heading h3 {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.safety-kind {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.safety-status {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.safety-status-open,
+.safety-status-acknowledged {
+  border-color: var(--warn-text);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.safety-status-resolved {
+  border-color: var(--ok-text);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.safety-status-cancelled {
+  opacity: 0.7;
+}
+
+.safety-message {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.safety-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.safety-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.safety-approximate {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--brand);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+/* Helper preferences */
+
+.safety-helper-settings {
+  display: grid;
+  gap: 18px;
+  max-width: 700px;
+}
+
+.safety-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.safety-toggle input {
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  accent-color: var(--brand);
+}
+
+.safety-toggle span {
+  display: grid;
+  gap: 4px;
+}
+
+.safety-toggle small {
+  color: var(--muted);
+}
+
+.safety-helper-settings input[type="range"] {
+  width: 100%;
+  accent-color: var(--brand);
+}
+
+/* Detail workspace */
+
+.safety-detail-panel {
+  display: grid;
+  gap: 18px;
+  border-top: 4px solid var(--brand);
+}
+
+.safety-detail-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.safety-detail-heading h2 {
+  margin: 0 0 5px;
+}
+
+.safety-detail-heading p {
+  margin: 0;
+}
+
+.safety-detail-summary {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.safety-detail-summary p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.safety-response-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.safety-accepted {
+  color: var(--ok-text);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.safety-offer-form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.safety-offer-form h3 {
+  margin: 0;
+}
+
+.safety-footer-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Responsive layouts */
+
+@media (max-width: 720px) {
+  .safety-panel,
+  .safety-detail-panel {
+    padding: 16px;
+  }
+
+  .safety-emergency-banner {
+    padding: 16px;
+  }
+
+  .safety-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .safety-stats article {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .safety-stats strong {
+    grid-row: span 2;
+    min-width: 48px;
+  }
+
+  .safety-card-heading {
+    flex-direction: column;
+  }
+
+  .safety-card-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .safety-card-actions .btn {
+    width: 100%;
+  }
+
+  .safety-emergency-numbers {
+    display: grid;
+  }
+
+  .safety-emergency-numbers a {
+    width: 100%;
+  }
+
+  .safety-detail-heading {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .safety-page *,
+  .safety-page *::before,
+  .safety-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* File: web/src/styles/safety-center.css */
+/* End of file */

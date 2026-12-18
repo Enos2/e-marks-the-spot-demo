@@ -1,0 +1,379 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/hunt-organizer.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for the Hunt Organizer Dashboard.
+ *
+ * DETAILED EXPLANATION:
+ *   - Organizer statistics and hunt cards.
+ *   - Selected hunt management workspace.
+ *   - Participant roster and management actions.
+ *   - Announcement form and lifecycle controls.
+ */
+
+.organizer-page {
+  min-width: 0;
+}
+
+.organizer-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.organizer-stats article {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.organizer-stats strong {
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+
+.organizer-stats span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.organizer-section {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.organizer-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.organizer-section-heading h2 {
+  margin: 3px 0 5px;
+}
+
+.organizer-section-heading p {
+  margin: 0;
+}
+
+.organizer-filter {
+  display: grid;
+  gap: 5px;
+  min-width: 150px;
+}
+
+.organizer-filter select {
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.organizer-hunt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.organizer-hunt-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.organizer-hunt-card.selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.organizer-hunt-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.organizer-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.organizer-status-active {
+  border-color: var(--ok-text);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.organizer-status-draft {
+  border-color: var(--warn-text);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.organizer-status-ended {
+  opacity: 0.75;
+}
+
+.organizer-pending-count {
+  color: var(--warn-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.organizer-hunt-card h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.organizer-hunt-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.organizer-hunt-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.organizer-hunt-date {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.organizer-hunt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 5px;
+}
+
+.organizer-management {
+  border-top: 4px solid var(--brand);
+}
+
+.organizer-lifecycle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.organizer-lifecycle > div:first-child {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.organizer-lifecycle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.organizer-subsection {
+  display: grid;
+  gap: 14px;
+}
+
+.organizer-subsection h3,
+.organizer-announcement h3 {
+  margin: 0;
+}
+
+.organizer-member-list {
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.organizer-member-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.organizer-member-row:last-child {
+  border-bottom: 0;
+}
+
+.organizer-member-info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+
+.organizer-member-info a {
+  overflow-wrap: anywhere;
+}
+
+.organizer-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.organizer-announcement {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.organizer-announcement p {
+  margin: -8px 0 0;
+}
+
+.organizer-announcement input,
+.organizer-announcement textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.organizer-announcement textarea {
+  resize: vertical;
+}
+
+.organizer-announcement input:focus,
+.organizer-announcement textarea:focus,
+.organizer-filter select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.organizer-footer-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .organizer-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .organizer-hunt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .organizer-section {
+    padding: 15px;
+  }
+
+  .organizer-section-heading {
+    flex-direction: column;
+  }
+
+  .organizer-filter {
+    width: 100%;
+  }
+
+  .organizer-member-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .organizer-member-info {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .organizer-member-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 54px;
+  }
+
+  .organizer-member-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .organizer-lifecycle {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .organizer-hunt-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .organizer-hunt-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .organizer-page *,
+  .organizer-page *::before,
+  .organizer-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* File: web/src/styles/hunt-organizer.css */
+/* End of file */

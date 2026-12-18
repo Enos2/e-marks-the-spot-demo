@@ -1,0 +1,190 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/components/achievement-card.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Styling for reusable achievement cards.
+ *
+ * DETAILED EXPLANATION:
+ *   - Tier-specific visual treatments.
+ *   - Earned and locked states.
+ *   - Progress indicators.
+ *   - Compact presentation.
+ *   - Responsive text and card layouts.
+ */
+
+.achievement-card {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.achievement-card.is-earned {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+}
+
+.achievement-card.is-locked {
+  opacity: 0.88;
+}
+
+.achievement-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.achievement-card-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 1.65rem;
+}
+
+.achievement-tier {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.achievement-tier-bronze {
+  border-color: #a66a43;
+  color: #a66a43;
+}
+
+.achievement-tier-silver {
+  border-color: #8a96a3;
+  color: #8a96a3;
+}
+
+.achievement-tier-gold {
+  border-color: #b58a28;
+  color: #b58a28;
+}
+
+.achievement-tier-platinum {
+  border-color: #8b78c5;
+  color: #8b78c5;
+}
+
+.achievement-card-content {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.achievement-category {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.achievement-card-content h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.achievement-card-content p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.achievement-earned-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--ok-text, #269b68);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.achievement-earned-label > span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.achievement-progress {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.achievement-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.achievement-progress-label strong {
+  color: var(--text);
+}
+
+.achievement-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-2);
+}
+
+.achievement-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transition: width 180ms ease;
+}
+
+.achievement-progress > small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.achievement-card.is-compact {
+  gap: 10px;
+  padding: 12px;
+}
+
+.achievement-card.is-compact .achievement-card-icon {
+  width: 42px;
+  height: 42px;
+  font-size: 1.35rem;
+}
+
+.achievement-card.is-compact .achievement-card-content h3 {
+  font-size: 0.88rem;
+}
+
+/* File: web/src/components/achievement-card.css */
+/* End of file */
