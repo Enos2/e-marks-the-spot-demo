@@ -1,24 +1,35 @@
+
 /*
  * PROJECT: E Marks the Spot
  * FILE: web/src/styles/collections.css
- * STATUS: NEW FILE
+ * STATUS: UPDATED - collection activity timeline styles.
  *
  * PURPOSE:
- *   Styles for collections: the collection cards with their photo mosaic, and the rows of the "Save to collection" window.
+ *   Styles for collection cards, mark-picking rows and the collection
+ *   activity timeline.
  *
  * DETAILED EXPLANATION:
- *   Uses only theme tokens (see lib/themes.ts). Imported by the collection components and pages.
- *   .collection-covers shows up to three photos as a mosaic (one large photo on the left and two small ones on the right; with one or two photos the layout adapts).
- *   With no photos it shows a folder icon on a soft background.
+ *   - Collection covers use a responsive photo mosaic.
+ *   - Collection pick rows keep mark selection readable.
+ *   - Activity entries display member avatars, descriptions and timestamps.
+ *   - All styles use application theme tokens for light and dark mode.
  *
- * AI NOTE: Use tokens only. Search web/src before renaming a class.
+ * AI NOTE:
+ *   Keep collection styles in this file.
+ *   Avoid hard-coded theme colours.
  */
+
+/* ------------------------------------------------------------------ */
+/* Collection cards                                                     */
+/* ------------------------------------------------------------------ */
 
 .collection-card {
   display: grid;
   gap: 10px;
   color: var(--text);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .collection-card:hover {
@@ -65,6 +76,10 @@
   font-size: 2.6rem;
 }
 
+/* ------------------------------------------------------------------ */
+/* Add marks                                                            */
+/* ------------------------------------------------------------------ */
+
 .collection-pick {
   display: flex;
   align-items: center;
@@ -75,6 +90,100 @@
 
 .collection-pick:last-child {
   border-bottom: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Collection activity                                                  */
+/* ------------------------------------------------------------------ */
+
+.collection-activity {
+  display: grid;
+  gap: 16px;
+}
+
+.collection-activity-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.collection-activity-heading h2 {
+  margin: 0;
+}
+
+.collection-activity-heading p {
+  margin: 5px 0 0;
+}
+
+.collection-activity-list {
+  display: grid;
+}
+
+.collection-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.collection-activity-item:first-child {
+  padding-top: 2px;
+}
+
+.collection-activity-item:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+.collection-activity-avatar {
+  flex: 0 0 auto;
+}
+
+.collection-activity-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.collection-activity-description {
+  margin: 0 0 5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.collection-activity-description strong {
+  font-weight: 650;
+}
+
+.collection-activity-content time {
+  display: block;
+}
+
+.collection-activity-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 1rem;
+}
+
+@media (max-width: 520px) {
+  .collection-activity-heading {
+    align-items: center;
+  }
+
+  .collection-activity-item {
+    gap: 9px;
+  }
+
+  .collection-activity-icon {
+    width: 30px;
+    height: 30px;
+  }
 }
 
 /* File: web/src/styles/collections.css */

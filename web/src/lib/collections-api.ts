@@ -1,18 +1,17 @@
+
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/lib/collections-api.ts
- * STATUS: UPDATED - collection collaboration and permissions.
+ * STATUS: UPDATED - collection activity timeline, collaboration and permissions.
  *
  * PURPOSE:
- *   Typed API calls for collections, marks, invitations and collaborators.
+ *   Typed API calls for collections, marks, activity, invitations and collaborators.
  *
- * COLLABORATION:
- *   - Retrieve incoming invitations.
- *   - Invite members by username.
- *   - List collection collaborators.
- *   - Remove collaborators.
- *   - Accept or decline invitations.
- *   - Identify collections where the current member is a collaborator.
+ * FEATURES:
+ *   - Retrieve and paginate collection activity.
+ *   - Retrieve collections and their marks.
+ *   - Create, update, delete and report collections.
+ *   - Retrieve invitations and manage collaborators.
  *
  * AI NOTE:
  *   Keep this file free of UI code.
@@ -78,6 +77,38 @@ export interface CollectionExport {
 }
 
 /* ------------------------------------------------------------------ */
+/* Collection activity types                                           */
+/* ------------------------------------------------------------------ */
+
+export type CollectionActivityType =
+  | "collection_created"
+  | "collection_updated"
+  | "mark_added"
+  | "mark_removed"
+  | "collaborator_invited"
+  | "invitation_accepted"
+  | "invitation_declined"
+  | "collaborator_removed";
+
+export interface CollectionActivityItem {
+  id: string;
+  type: CollectionActivityType;
+  actor: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+  } | null;
+  details: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface CollectionActivityPage {
+  items: CollectionActivityItem[];
+  nextCursor: string | null;
+}
+
+/* ------------------------------------------------------------------ */
 /* Collaboration types                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -134,6 +165,15 @@ export const collectionsApi = {
   marks: (id: string, params: PageParams = {}) =>
     apiRequest<Page<PublicMark>>(
       `/collections/${id}/marks`,
+      { ...A, query: params },
+    ),
+
+  activity: (
+    id: string,
+    params: PageParams = {},
+  ) =>
+    apiRequest<CollectionActivityPage>(
+      `/collections/${id}/activity`,
       { ...A, query: params },
     ),
 

@@ -2,20 +2,20 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/pages/collection-detail.page.tsx
- * STATUS: UPDATED - collaborative collection permissions and management.
+ * STATUS: UPDATED - collection activity timeline integrated.
  *
  * PURPOSE:
- *   Displays a collection, its marks, and the tools available to its owner
- *   and accepted collaborators.
+ *   Displays a collection, its marks, its activity timeline, and the tools
+ *   available to its owner and accepted collaborators.
  *
  * FEATURES:
- *   - Owners and accepted collaborators can add marks.
- *   - Owners and accepted collaborators can remove marks.
+ *   - Owners and accepted collaborators can add and remove marks.
  *   - Only owners can edit or delete collections.
  *   - Only owners can manage collaborators.
  *   - Non-owners can report collections.
  *   - Public collections can be shared.
  *   - Supports mark pagination and search when adding marks.
+ *   - Displays paginated collection activity.
  *   - Preserves moderation notices and collection privacy.
  *
  * CONNECTS TO:
@@ -24,11 +24,22 @@
  *   components/MarkCard.tsx
  *   components/CollectionForm.tsx
  *   components/CollectionCollaboration.tsx
+ *   components/CollectionActivity.tsx
  *   components/ui.tsx
  */
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
+
+import {
+  Link,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 
 import CollectionForm, {
   buildCollectionPatch,
@@ -42,6 +53,8 @@ import {
   CollectionCollaborationPanel,
 } from "../components/CollectionCollaboration";
 
+import CollectionActivity from "../components/CollectionActivity";
+
 import {
   EmptyState,
   LoadMore,
@@ -52,6 +65,7 @@ import {
 } from "../components/ui";
 
 import { describeError } from "../lib/api";
+
 import {
   collectionsApi,
   type Collection,
@@ -109,7 +123,9 @@ function AddMarksModal({
       });
 
       setItems((previous) =>
-        cursor ? [...previous, ...page.items] : page.items,
+        cursor
+          ? [...previous, ...page.items]
+          : page.items,
       );
 
       setNext(page.nextCursor);
@@ -153,7 +169,12 @@ function AddMarksModal({
   }
 
   return (
-    <Modal open title="Add marks" onClose={onClose} wide>
+    <Modal
+      open
+      title="Add marks"
+      onClose={onClose}
+      wide
+    >
       <div className="stack">
         <form
           className="row"
@@ -164,34 +185,53 @@ function AddMarksModal({
             type="search"
             className="grow"
             value={input}
-            onChange={(event) => setInput(event.target.value)}
+            onChange={(event) =>
+              setInput(event.target.value)
+            }
             placeholder="Search your marks"
             aria-label="Search your marks"
           />
 
-          <button type="submit" className="btn btn-secondary">
+          <button
+            type="submit"
+            className="btn btn-secondary"
+          >
             Search
           </button>
         </form>
 
-        {error ? <Notice kind="error">{error}</Notice> : null}
+        {error ? (
+          <Notice kind="error">
+            {error}
+          </Notice>
+        ) : null}
 
         {loading && items.length === 0 ? (
           <Spinner label="Loading your marks..." />
         ) : null}
 
         {!loading && items.length === 0 && !error ? (
-          <p className="muted">No marks found.</p>
+          <p className="muted">
+            No marks found.
+          </p>
         ) : null}
 
         <div>
           {items.map((mark) => (
-            <div className="collection-pick" key={mark.id}>
+            <div
+              className="collection-pick"
+              key={mark.id}
+            >
               <span style={{ fontSize: "1.4rem" }}>
                 {categoryEmoji(mark.category)}
               </span>
 
-              <span style={{ flex: 1, minWidth: 0 }}>
+              <span
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
                 <strong>{mark.title}</strong>
                 <br />
                 <span className="muted small">
@@ -200,7 +240,9 @@ function AddMarksModal({
               </span>
 
               {added.has(mark.id) ? (
-                <span className="badge">Added ✓</span>
+                <span className="badge">
+                  Added ✓
+                </span>
               ) : (
                 <button
                   type="button"
@@ -217,7 +259,9 @@ function AddMarksModal({
         <LoadMore
           hasMore={next !== null}
           loading={loading}
-          onClick={() => void load(next ?? undefined)}
+          onClick={() =>
+            void load(next ?? undefined)
+          }
         />
       </div>
     </Modal>
@@ -236,19 +280,27 @@ function ReportModal({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
     setError(null);
 
     if (reason.trim().length < 3) {
-      setError("Please explain the problem in a few words.");
+      setError(
+        "Please explain the problem in a few words.",
+      );
       return;
     }
 
     setBusy(true);
 
     try {
-      await collectionsApi.report(collectionId, reason.trim());
+      await collectionsApi.report(
+        collectionId,
+        reason.trim(),
+      );
+
       setSent(true);
     } catch (err) {
       setError(describeError(err));
@@ -258,12 +310,16 @@ function ReportModal({
   }
 
   return (
-    <Modal open title="Report this collection" onClose={onClose}>
+    <Modal
+      open
+      title="Report this collection"
+      onClose={onClose}
+    >
       {sent ? (
         <div className="stack">
           <Notice kind="ok">
-            Thank you. The moderators will look at it. The owner is not told
-            who reported it.
+            Thank you. The moderators will look at it.
+            The owner is not told who reported it.
           </Notice>
 
           <button
@@ -275,8 +331,16 @@ function ReportModal({
           </button>
         </div>
       ) : (
-        <form className="stack" onSubmit={submit} noValidate>
-          {error ? <Notice kind="error">{error}</Notice> : null}
+        <form
+          className="stack"
+          onSubmit={submit}
+          noValidate
+        >
+          {error ? (
+            <Notice kind="error">
+              {error}
+            </Notice>
+          ) : null}
 
           <div className="field">
             <label htmlFor="col-report">
@@ -288,7 +352,9 @@ function ReportModal({
               rows={4}
               maxLength={1000}
               value={reason}
-              onChange={(event) => setReason(event.target.value)}
+              onChange={(event) =>
+                setReason(event.target.value)
+              }
             />
           </div>
 
@@ -309,18 +375,27 @@ export default function CollectionDetailPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
 
-  const [collection, setCollection] = useState<Collection | null>(null);
+  const [collection, setCollection] =
+    useState<Collection | null>(null);
+
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const [message, setMessage] =
+    useState<string | null>(null);
 
   const [marks, setMarks] = useState<PublicMark[]>([]);
-  const [marksNext, setMarksNext] = useState<string | null>(null);
-  const [marksLoading, setMarksLoading] = useState(false);
+  const [marksNext, setMarksNext] =
+    useState<string | null>(null);
+
+  const [marksLoading, setMarksLoading] =
+    useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editBusy, setEditBusy] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
+  const [editError, setEditError] =
+    useState<string | null>(null);
 
   const [addOpen, setAddOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -340,7 +415,9 @@ export default function CollectionDetailPage() {
     }
   }, [id]);
 
-  const loadMarks = useCallback(async (cursor?: string) => {
+  const loadMarks = useCallback(async (
+    cursor?: string,
+  ) => {
     setMarksLoading(true);
 
     try {
@@ -350,7 +427,9 @@ export default function CollectionDetailPage() {
       });
 
       setMarks((previous) =>
-        cursor ? [...previous, ...page.items] : page.items,
+        cursor
+          ? [...previous, ...page.items]
+          : page.items,
       );
 
       setMarksNext(page.nextCursor);
@@ -371,7 +450,9 @@ export default function CollectionDetailPage() {
     void loadMarks();
   }, [id, loadCollection, loadMarks]);
 
-  async function saveEdit(values: CollectionFormValues) {
+  async function saveEdit(
+    values: CollectionFormValues,
+  ) {
     setEditError(null);
     setEditBusy(true);
 
@@ -413,7 +494,9 @@ export default function CollectionDetailPage() {
       await collectionsApi.removeMark(id, markId);
 
       setMarks((previous) =>
-        previous.filter((mark) => mark.id !== markId),
+        previous.filter(
+          (mark) => mark.id !== markId,
+        ),
       );
 
       void loadCollection();
@@ -427,14 +510,21 @@ export default function CollectionDetailPage() {
       await navigator.clipboard.writeText(link);
       setCopied(true);
 
-      window.setTimeout(() => setCopied(false), 2500);
+      window.setTimeout(
+        () => setCopied(false),
+        2500,
+      );
     } catch {
-      setMessage("Unable to copy the link. Please copy it manually.");
+      setMessage(
+        "Unable to copy the link. Please copy it manually.",
+      );
     }
   }
 
   if (loading && !collection) {
-    return <Spinner label="Opening the collection..." />;
+    return (
+      <Spinner label="Opening the collection..." />
+    );
   }
 
   if (error || !collection) {
@@ -443,12 +533,16 @@ export default function CollectionDetailPage() {
         icon="📂"
         title="Collection not found"
         action={
-          <Link to="/collections" className="btn btn-primary">
+          <Link
+            to="/collections"
+            className="btn btn-primary"
+          >
             Back to collections
           </Link>
         }
       >
-        {error ?? "It may be private, or it may have been deleted."}
+        {error ??
+          "It may be private, or it may have been deleted."}
       </EmptyState>
     );
   }
@@ -457,10 +551,12 @@ export default function CollectionDetailPage() {
     collection as CollaborationCollection;
 
   const isOwner = collection.isMine;
+
   const isCollaborator =
     collaborationCollection.isCollaborator === true;
 
-  const canManageMarks = isOwner || isCollaborator;
+  const canManageMarks =
+    isOwner || isCollaborator;
 
   const link =
     `${window.location.origin}/collections/${collection.id}`;
@@ -495,7 +591,9 @@ export default function CollectionDetailPage() {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  onClick={() => void deleteCollection()}
+                  onClick={() =>
+                    void deleteCollection()
+                  }
                 >
                   Delete
                 </button>
@@ -514,34 +612,46 @@ export default function CollectionDetailPage() {
       />
 
       {message ? (
-        <Notice kind="info">{message}</Notice>
+        <Notice kind="info">
+          {message}
+        </Notice>
       ) : null}
 
-      {isOwner && collection.moderationStatus !== "ok" ? (
+      {isOwner &&
+      collection.moderationStatus !== "ok" ? (
         <Notice kind="warn">
           A moderator{" "}
-          {collection.moderationStatus === "hidden" ? "hid" : "removed"}{" "}
-          this collection because it broke the community rules. Nobody else
-          can see it. Check your notifications for the reason.
+          {collection.moderationStatus === "hidden"
+            ? "hid"
+            : "removed"}{" "}
+          this collection because it broke the community
+          rules. Nobody else can see it. Check your
+          notifications for the reason.
         </Notice>
       ) : null}
 
       {isCollaborator ? (
         <Notice kind="info">
-          You are a collaborator on this collection. You can add and remove
-          marks, but only the owner can change collection details or manage
+          You are a collaborator on this collection.
+          You can add and remove marks, but only the
+          owner can change collection details or manage
           collaborators.
         </Notice>
       ) : null}
 
       {collection.description ? (
-        <p className="pre-wrap" style={{ margin: 0 }}>
+        <p
+          className="pre-wrap"
+          style={{ margin: 0 }}
+        >
           {collection.description}
         </p>
       ) : null}
 
       {isOwner ? (
-        <CollectionCollaborationPanel collectionId={collection.id} />
+        <CollectionCollaborationPanel
+          collectionId={collection.id}
+        />
       ) : null}
 
       {isOwner &&
@@ -562,6 +672,10 @@ export default function CollectionDetailPage() {
         </div>
       ) : null}
 
+      <CollectionActivity
+        collectionId={collection.id}
+      />
+
       {marks.length === 0 && !marksLoading ? (
         <EmptyState
           icon="📍"
@@ -575,14 +689,19 @@ export default function CollectionDetailPage() {
 
       <div className="cards-grid">
         {marks.map((mark) => (
-          <div className="stack" key={mark.id}>
+          <div
+            className="stack"
+            key={mark.id}
+          >
             <MarkCard mark={mark} />
 
             {canManageMarks ? (
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => void removeMark(mark.id)}
+                onClick={() =>
+                  void removeMark(mark.id)
+                }
               >
                 Remove from collection
               </button>
@@ -594,7 +713,9 @@ export default function CollectionDetailPage() {
       <LoadMore
         hasMore={marksNext !== null}
         loading={marksLoading}
-        onClick={() => void loadMarks(marksNext ?? undefined)}
+        onClick={() =>
+          void loadMarks(marksNext ?? undefined)
+        }
       />
 
       {addOpen ? (
@@ -619,7 +740,9 @@ export default function CollectionDetailPage() {
             busy={editBusy}
             error={editError}
             submitLabel="Save changes"
-            onSubmit={(values) => void saveEdit(values)}
+            onSubmit={(values) =>
+              void saveEdit(values)
+            }
           />
         </Modal>
       ) : null}
