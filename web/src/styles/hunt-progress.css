@@ -1,0 +1,332 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/hunt-progress.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styles for the Hunt Progress dashboard.
+ *
+ * DETAILED EXPLANATION:
+ *   - Summary statistics.
+ *   - Individual hunt progress cards.
+ *   - Checkpoint completion indicators.
+ *   - Search and filtering controls.
+ *   - Mobile and desktop layouts.
+ *   - Uses the application's shared theme variables.
+ */
+
+.hunt-progress-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.hunt-progress-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hunt-progress-stat {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.hunt-progress-stat > span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.hunt-progress-stat strong {
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.hunt-progress-stat small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.hunt-progress-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 280px);
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.hunt-progress-toolbar h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.hunt-progress-toolbar p {
+  margin: 5px 0 0;
+}
+
+.hunt-progress-toolbar input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+.hunt-progress-filters {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hunt-progress-filter {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.hunt-progress-filter:hover {
+  border-color: var(--brand);
+}
+
+.hunt-progress-filter.active {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: white;
+}
+
+.hunt-progress-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.hunt-progress-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.hunt-progress-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hunt-progress-card-title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hunt-progress-card-title h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.hunt-progress-card-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.hunt-progress-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.hunt-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.hunt-status-active {
+  background: #269b68;
+}
+
+.hunt-status-ended {
+  background: #8b8b8b;
+}
+
+.hunt-status-draft {
+  background: #d49a3d;
+}
+
+.hunt-progress-role {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.hunt-progress-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.hunt-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.hunt-progress-result {
+  display: grid;
+  gap: 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.hunt-progress-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hunt-progress-numbers > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hunt-progress-numbers strong {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.hunt-progress-numbers span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.hunt-progress-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-2);
+}
+
+.hunt-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transition: width 180ms ease;
+}
+
+.hunt-progress-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #269b68;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.hunt-progress-unavailable {
+  margin: 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.hunt-progress-card-footer {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.hunt-progress-empty-action {
+  margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+  .hunt-progress-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hunt-progress-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .hunt-progress-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hunt-progress-toolbar input {
+    grid-column: 1;
+  }
+
+  .hunt-progress-filters {
+    grid-column: 1;
+  }
+
+  .hunt-progress-card {
+    padding: 14px;
+  }
+
+  .hunt-progress-card-head {
+    flex-direction: column;
+  }
+
+  .hunt-progress-role {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .hunt-progress-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hunt-progress-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* File: web/src/styles/hunt-progress.css */
+/* End of file */
