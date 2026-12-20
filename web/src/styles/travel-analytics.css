@@ -1,0 +1,472 @@
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-analytics.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for the personal Travel Analytics dashboard.
+ *
+ * DETAILED EXPLANATION:
+ *   - Styles the overview banner and summary statistics.
+ *   - Provides responsive monthly activity charts.
+ *   - Styles category, privacy and tag breakdowns.
+ *   - Supports the existing application theme variables.
+ */
+
+.travel-analytics-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-analytics-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 90% 10%,
+      color-mix(in srgb, var(--brand) 12%, transparent),
+      transparent 42%
+    ),
+    var(--surface);
+}
+
+.travel-analytics-overview-copy {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.travel-analytics-eyebrow {
+  color: var(--brand);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.travel-analytics-overview-copy h2 {
+  max-width: 680px;
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.travel-analytics-overview-copy p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.travel-analytics-overview-count {
+  display: grid;
+  min-width: 150px;
+  justify-items: center;
+  gap: 5px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.travel-analytics-overview-count strong {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.travel-analytics-overview-count span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.travel-analytics-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-analytics-stat {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.travel-analytics-stat-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(
+    in srgb,
+    var(--brand) 11%,
+    var(--surface)
+  );
+  font-size: 1.15rem;
+}
+
+.travel-analytics-stat-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.travel-analytics-stat strong {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  line-height: 1.15;
+}
+
+.travel-analytics-stat small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.travel-analytics-date-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-analytics-date-card {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.travel-analytics-date-card span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.travel-analytics-date-card strong {
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+}
+
+.travel-analytics-panels {
+  display: grid;
+  gap: 14px;
+}
+
+.travel-analytics-panel {
+  min-width: 0;
+  padding: 20px;
+}
+
+.travel-analytics-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.travel-analytics-panel-heading h2 {
+  margin: 0 0 5px;
+  font-size: 1.05rem;
+}
+
+.travel-analytics-panel-heading p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.travel-analytics-highlight {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.travel-analytics-month-chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 9px;
+  min-height: 190px;
+  padding-top: 10px;
+}
+
+.travel-analytics-month-column {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 20px minmax(90px, 1fr) 20px;
+  align-items: end;
+  justify-items: center;
+  gap: 7px;
+}
+
+.travel-analytics-month-value {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-analytics-month-bar-area {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: end;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 7px 7px 3px 3px;
+  background: color-mix(
+    in srgb,
+    var(--border) 42%,
+    transparent
+  );
+}
+
+.travel-analytics-month-bar {
+  width: min(100%, 34px);
+  min-height: 0;
+  border-radius: 7px 7px 2px 2px;
+  background: var(--border);
+  transition: height 180ms ease;
+}
+
+.travel-analytics-month-bar.has-activity {
+  background: var(--brand);
+}
+
+.travel-analytics-month-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.travel-analytics-chart-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.travel-analytics-two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.travel-analytics-breakdown {
+  display: grid;
+  gap: 17px;
+}
+
+.travel-analytics-breakdown-item {
+  display: grid;
+  gap: 8px;
+}
+
+.travel-analytics-breakdown-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+}
+
+.travel-analytics-breakdown-label > span {
+  overflow-wrap: anywhere;
+}
+
+.travel-analytics-breakdown-label strong {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-analytics-breakdown-label small {
+  min-width: 35px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: right;
+}
+
+.travel-analytics-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--border) 65%,
+    transparent
+  );
+}
+
+.travel-analytics-progress-fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--brand);
+}
+
+.travel-analytics-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.travel-analytics-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.78rem;
+}
+
+.travel-analytics-tag > span {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.travel-analytics-tag strong {
+  font-size: 0.72rem;
+}
+
+.travel-analytics-tag small {
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.travel-analytics-next-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.travel-analytics-next-actions h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.travel-analytics-next-actions p {
+  max-width: 580px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.travel-analytics-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .travel-analytics-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-analytics-two-column {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .travel-analytics-overview {
+    grid-template-columns: 1fr;
+    padding: 19px;
+  }
+
+  .travel-analytics-overview-count {
+    min-width: 0;
+    justify-items: start;
+  }
+
+  .travel-analytics-stat-grid {
+    gap: 9px;
+  }
+
+  .travel-analytics-stat {
+    padding: 13px;
+  }
+
+  .travel-analytics-date-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-analytics-panel {
+    padding: 15px;
+  }
+
+  .travel-analytics-panel-heading {
+    flex-direction: column;
+  }
+
+  .travel-analytics-month-chart {
+    gap: 4px;
+    min-height: 160px;
+  }
+
+  .travel-analytics-month-column {
+    grid-template-rows: 17px minmax(75px, 1fr) 18px;
+    gap: 5px;
+  }
+
+  .travel-analytics-month-label {
+    font-size: 0.58rem;
+  }
+
+  .travel-analytics-month-value {
+    font-size: 0.6rem;
+  }
+
+  .travel-analytics-next-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .travel-analytics-links {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .travel-analytics-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-analytics-chart-footer {
+    flex-direction: column;
+  }
+
+  .travel-analytics-tag {
+    max-width: 100%;
+  }
+}
+
+/* File: web/src/styles/travel-analytics.css */
+/* End of file */
