@@ -1,0 +1,426 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-planner.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styles for the Travel Planner and Saved Itineraries.
+ *
+ * DETAILED EXPLANATION:
+ *   - Styles the AI trip builder and generated plan.
+ *   - Styles itinerary summaries, cards and editing controls.
+ *   - Provides clear status indicators and responsive layouts.
+ *   - Uses the existing application theme variables.
+ */
+
+.travel-planner-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-planner-storage-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.travel-planner-storage-note > span {
+  font-size: 1.25rem;
+}
+
+.travel-planner-storage-note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.86rem;
+}
+
+.travel-planner-storage-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.travel-planner-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.travel-planner-summary article {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.travel-planner-summary span {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.travel-planner-summary strong {
+  font-size: 1.65rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-planner-generator {
+  display: grid;
+  gap: 20px;
+  padding: 22px;
+}
+
+.travel-planner-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.travel-planner-section-heading h2 {
+  margin: 5px 0;
+  font-size: 1.25rem;
+}
+
+.travel-planner-section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.travel-planner-eyebrow {
+  color: var(--brand);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+
+.travel-planner-heading-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(
+    in srgb,
+    var(--brand) 10%,
+    var(--surface)
+  );
+  font-size: 1.45rem;
+}
+
+.travel-planner-form {
+  display: grid;
+  gap: 15px;
+}
+
+.travel-planner-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.travel-planner-generated {
+  display: grid;
+  gap: 15px;
+  padding: 19px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(
+    in srgb,
+    var(--brand) 4%,
+    var(--surface)
+  );
+}
+
+.travel-planner-generated-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.travel-planner-generated-heading h3 {
+  margin: 5px 0 0;
+  font-size: 1.15rem;
+}
+
+.travel-planner-generated-days {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.travel-planner-generated-content {
+  max-height: 560px;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.travel-planner-generated-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.travel-planner-ai-disclaimer {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.travel-planner-saved {
+  display: grid;
+  gap: 17px;
+}
+
+.travel-planner-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 13px;
+}
+
+.travel-planner-status-filter {
+  flex: 0 0 min(230px, 38%);
+}
+
+.travel-planner-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 13px;
+}
+
+.travel-itinerary-card {
+  display: grid;
+  min-width: 0;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.travel-itinerary-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.travel-itinerary-card-heading {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.travel-itinerary-place {
+  color: var(--muted);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-itinerary-card-heading h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-itinerary-status {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.travel-itinerary-status.status-idea {
+  color: var(--muted);
+}
+
+.travel-itinerary-status.status-planned {
+  color: var(--brand);
+}
+
+.travel-itinerary-status.status-completed {
+  color: var(--success, var(--text));
+}
+
+.travel-itinerary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.travel-itinerary-interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.travel-itinerary-interests span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.68rem;
+}
+
+.travel-itinerary-plan {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(
+    in srgb,
+    var(--border) 12%,
+    var(--surface)
+  );
+}
+
+.travel-itinerary-plan summary {
+  padding: 11px 13px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.travel-itinerary-plan-content {
+  max-height: 420px;
+  overflow: auto;
+  padding: 13px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.travel-itinerary-notes {
+  padding: 12px;
+  border-left: 3px solid var(--brand);
+  background: color-mix(
+    in srgb,
+    var(--brand) 5%,
+    var(--surface)
+  );
+}
+
+.travel-itinerary-notes strong {
+  font-size: 0.76rem;
+}
+
+.travel-itinerary-notes p {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.travel-itinerary-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.travel-itinerary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.travel-itinerary-editor {
+  display: grid;
+  gap: 13px;
+  padding-top: 5px;
+}
+
+.travel-itinerary-editor textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+@media (max-width: 900px) {
+  .travel-planner-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .travel-planner-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-planner-generator {
+    padding: 16px;
+  }
+
+  .travel-planner-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-planner-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .travel-planner-status-filter {
+    flex-basis: auto;
+  }
+
+  .travel-itinerary-card {
+    padding: 15px;
+  }
+
+  .travel-itinerary-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 390px) {
+  .travel-planner-summary article {
+    padding: 12px;
+  }
+
+  .travel-planner-section-heading {
+    gap: 8px;
+  }
+
+  .travel-planner-heading-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .travel-itinerary-card-top {
+    flex-direction: column;
+  }
+
+  .travel-itinerary-status {
+    justify-self: start;
+  }
+}
+
+/* File: web/src/styles/travel-planner.css */
+/* End of file */
