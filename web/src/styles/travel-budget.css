@@ -1,0 +1,454 @@
+
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-budget.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive styling for travel budgets and expense tracking.
+ *
+ * DETAILED EXPLANATION:
+ *   - Styles budget creation and expense entry forms.
+ *   - Displays currency summaries and spending progress.
+ *   - Styles individual budgets and their expense histories.
+ *   - Supports mobile, tablet and desktop layouts.
+ *   - Uses existing application theme variables.
+ */
+
+.travel-budget-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-budget-storage-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.travel-budget-storage-note > span {
+  font-size: 1.25rem;
+}
+
+.travel-budget-storage-note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.86rem;
+}
+
+.travel-budget-storage-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.travel-budget-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-budget-overview article {
+  display: grid;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.travel-budget-overview span {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.travel-budget-overview strong {
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-budget-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.travel-budget-section-heading h2 {
+  margin: 5px 0;
+  font-size: 1.2rem;
+}
+
+.travel-budget-section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.travel-budget-eyebrow {
+  color: var(--brand);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.travel-budget-currency-summary {
+  display: grid;
+  gap: 13px;
+}
+
+.travel-budget-currency-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.travel-budget-currency-grid article {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.travel-budget-currency-grid article > span {
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 750;
+}
+
+.travel-budget-currency-grid article strong {
+  overflow-wrap: anywhere;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-budget-currency-grid article small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.travel-budget-forms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.travel-budget-form-card {
+  display: grid;
+  gap: 19px;
+  min-width: 0;
+  padding: 20px;
+}
+
+.travel-budget-form {
+  display: grid;
+  gap: 14px;
+}
+
+.travel-budget-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.travel-budget-form input,
+.travel-budget-form select {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-budget-selected-currency {
+  margin: -5px 0 0;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+
+.travel-budget-saved {
+  display: grid;
+  gap: 15px;
+}
+
+.travel-budget-list {
+  display: grid;
+  gap: 15px;
+}
+
+.travel-budget-linked-trip {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 0.77rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-budget-card {
+  display: grid;
+  gap: 17px;
+  padding: 19px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.travel-budget-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.travel-budget-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+
+.travel-budget-card-title h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-budget-currency {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.travel-budget-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.travel-budget-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-budget-figures > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.travel-budget-figures span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.travel-budget-figures strong {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-budget-danger {
+  color: var(--danger, #c43b3b);
+}
+
+.travel-budget-progress-area {
+  display: grid;
+  gap: 8px;
+}
+
+.travel-budget-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.75rem;
+}
+
+.travel-budget-progress-label span {
+  color: var(--muted);
+}
+
+.travel-budget-progress-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--muted) 18%,
+    var(--surface)
+  );
+}
+
+.travel-budget-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transition: width 180ms ease;
+}
+
+.travel-budget-progress-fill.is-over {
+  background: var(--danger, #c43b3b);
+}
+
+.travel-budget-warning {
+  margin: 0;
+  color: var(--danger, #c43b3b);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.travel-budget-expenses-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.travel-budget-expenses-heading h4 {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.travel-budget-expenses-heading span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.travel-budget-expense-list {
+  display: grid;
+  gap: 0;
+}
+
+.travel-budget-expense-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 13px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.travel-budget-expense-row:last-child {
+  border-bottom: 0;
+}
+
+.travel-budget-expense-main {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.travel-budget-expense-main strong {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-budget-expense-main span {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.travel-budget-expense-value {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 5px;
+}
+
+.travel-budget-expense-value strong {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-budget-edit-fields {
+  display: grid;
+  width: min(100%, 420px);
+  gap: 11px;
+}
+
+.travel-budget-edit-fields .field {
+  min-width: 0;
+}
+
+.travel-budget-edit-fields input {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .travel-budget-forms-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-budget-currency-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .travel-budget-form-card,
+  .travel-budget-card {
+    padding: 15px;
+  }
+
+  .travel-budget-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .travel-budget-figures {
+    gap: 8px;
+  }
+
+  .travel-budget-figures strong {
+    font-size: 0.86rem;
+  }
+
+  .travel-budget-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-budget-expense-row {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .travel-budget-currency-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-budget-overview {
+    gap: 8px;
+  }
+
+  .travel-budget-overview article {
+    padding: 12px;
+  }
+
+  .travel-budget-expense-row {
+    flex-direction: column;
+  }
+
+  .travel-budget-expense-value {
+    justify-items: start;
+  }
+}
+
+/* File: web/src/styles/travel-budget.css */
+/* End of file */
