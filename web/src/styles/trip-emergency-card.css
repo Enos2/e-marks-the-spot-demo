@@ -1,0 +1,340 @@
+/*
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/trip-emergency-card.css
+ * STATUS: NEW FEATURE
+ *
+ * PURPOSE:
+ *   Responsive emergency card layout and print-ready A4 styling.
+ *
+ * DETAILED EXPLANATION:
+ *   - Styles the emergency card on screen.
+ *   - Separates emergency contacts and trip information.
+ *   - Hides navigation and controls during printing.
+ *   - Uses a clean A4 print layout.
+ */
+
+/* Screen layout */
+
+.trip-emergency-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.trip-emergency-selector {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.trip-emergency-selector p {
+  margin: 0;
+  color: var(--text-muted, #687386);
+  font-size: 0.9rem;
+}
+
+.trip-emergency-print-area {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--border, #dce1e8);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--text, #172033);
+  box-shadow: 0 8px 30px rgb(15 23 42 / 7%);
+}
+
+.trip-emergency-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--border, #dce1e8);
+}
+
+.trip-emergency-brand {
+  color: var(--text-muted, #687386);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.trip-emergency-card-header h2 {
+  margin: 0.55rem 0 0.3rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.trip-emergency-card-header p {
+  margin: 0;
+  color: var(--text-muted, #687386);
+}
+
+.trip-emergency-alert-symbol {
+  display: grid;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 2px solid #dc2626;
+  border-radius: 50%;
+  color: #dc2626;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.trip-emergency-trip {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--surface-soft, #f2f5f9);
+}
+
+.trip-emergency-trip > span {
+  color: var(--text-muted, #687386);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.trip-emergency-trip h3 {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 1.25rem;
+}
+
+.trip-emergency-trip p {
+  margin: 0;
+  color: var(--text-muted, #687386);
+}
+
+.trip-emergency-section {
+  margin-top: 1.5rem;
+  break-inside: avoid;
+}
+
+.trip-emergency-section h3 {
+  margin: 0 0 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border, #dce1e8);
+  font-size: 1rem;
+}
+
+.trip-emergency-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.trip-emergency-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border, #dce1e8);
+  border-radius: 10px;
+}
+
+.trip-emergency-field span {
+  color: var(--text-muted, #687386);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.trip-emergency-field strong {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.trip-emergency-contact-list,
+.trip-emergency-checkins {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.trip-emergency-contact,
+.trip-emergency-checkin {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border, #dce1e8);
+  border-radius: 10px;
+  break-inside: avoid;
+}
+
+.trip-emergency-contact > div,
+.trip-emergency-contact-details,
+.trip-emergency-checkin > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.trip-emergency-contact span,
+.trip-emergency-checkin span {
+  color: var(--text-muted, #687386);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.trip-emergency-contact a {
+  color: var(--primary, #2563eb);
+  overflow-wrap: anywhere;
+}
+
+.trip-emergency-notes {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.trip-emergency-status {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.55rem;
+  border-radius: 20px;
+  background: #fff7ed;
+  color: #9a3412 !important;
+  font-size: 0.7rem !important;
+  font-weight: 800;
+}
+
+.trip-emergency-status.is-complete {
+  background: #ecfdf5;
+  color: #047857 !important;
+}
+
+.trip-emergency-empty {
+  color: var(--text-muted, #687386);
+  font-size: 0.9rem;
+}
+
+.trip-emergency-footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--border, #dce1e8);
+  break-inside: avoid;
+}
+
+.trip-emergency-footer strong {
+  color: #b91c1c;
+}
+
+.trip-emergency-footer p {
+  margin: 0.4rem 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.trip-emergency-footer > span {
+  color: var(--text-muted, #687386);
+  font-size: 0.7rem;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  .trip-emergency-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .trip-emergency-contact,
+  .trip-emergency-checkin {
+    flex-direction: column;
+  }
+
+  .trip-emergency-alert-symbol {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Print and Save as PDF */
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .trip-emergency-print-area,
+  .trip-emergency-print-area * {
+    visibility: visible !important;
+  }
+
+  .trip-emergency-print-area {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    font-size: 10pt;
+  }
+
+  .no-print,
+  .page-header,
+  .notice,
+  nav,
+  aside,
+  footer:not(.trip-emergency-footer) {
+    display: none !important;
+  }
+
+  .trip-emergency-trip,
+  .trip-emergency-field,
+  .trip-emergency-contact,
+  .trip-emergency-checkin {
+    background: #fff !important;
+    color: #111827 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .trip-emergency-section {
+    margin-top: 1rem;
+  }
+
+  .trip-emergency-section h3 {
+    color: #111827 !important;
+  }
+
+  .trip-emergency-contact a {
+    color: #111827 !important;
+    text-decoration: none !important;
+  }
+
+  .trip-emergency-status {
+    border: 1px solid #cbd5e1;
+  }
+
+  .trip-emergency-print-area,
+  .trip-emergency-section,
+  .trip-emergency-contact,
+  .trip-emergency-checkin,
+  .trip-emergency-footer {
+    break-inside: avoid;
+  }
+}
+
+/* File: web/src/styles/trip-emergency-card.css */
+/* End of file */

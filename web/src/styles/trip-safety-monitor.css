@@ -1,0 +1,385 @@
+
+/**
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/trip-safety-monitor.css
+ * STATUS: NEW FILE
+ *
+ * PURPOSE:
+ *   Responsive presentation for the Trip Safety Monitor.
+ *
+ * DETAILED EXPLANATION:
+ *   Styles monitoring statistics, reminders, check-in states,
+ *   pre-departure checklists and emergency summary controls.
+ */
+
+.trip-safety-monitor-page {
+  min-width: 0;
+  gap: 20px;
+}
+
+.monitor-page-header,
+.monitor-section-heading,
+.monitor-checkin-top,
+.monitor-checklist-header,
+.monitor-emergency-list article,
+.monitor-notification-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.monitor-page-header {
+  align-items: flex-start;
+}
+
+.monitor-page-header h1 {
+  margin: 5px 0;
+  font-size: 1.65rem;
+}
+
+.monitor-page-header p,
+.monitor-section-heading p,
+.monitor-notification-panel p,
+.monitor-checklist-header p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.monitor-eyebrow {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.monitor-notification-panel,
+.monitor-section,
+.monitor-checklist-card {
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.monitor-notification-panel > div {
+  min-width: 0;
+}
+
+.monitor-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.monitor-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.monitor-stat span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.monitor-stat strong {
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-stat-danger {
+  border-left: 4px solid var(--danger, #d94848);
+}
+
+.monitor-stat-warning {
+  border-left: 4px solid var(--warning, #c58a21);
+}
+
+.monitor-stat-success {
+  border-left: 4px solid var(--success, #23865b);
+}
+
+.monitor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+}
+
+.monitor-section-heading {
+  align-items: flex-start;
+}
+
+.monitor-section-heading h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.monitor-section-heading select {
+  max-width: 230px;
+}
+
+.monitor-alert {
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.monitor-alert-danger {
+  border-color: var(--danger, #d94848);
+  background: var(--surface-2);
+}
+
+.monitor-alert p {
+  margin: 5px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.monitor-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.monitor-subsection h3 {
+  margin: 0 0 3px;
+  font-size: 0.93rem;
+}
+
+.monitor-checkin {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.monitor-overdue {
+  border-left: 4px solid var(--danger, #d94848);
+}
+
+.monitor-due-soon {
+  border-left: 4px solid var(--warning, #c58a21);
+}
+
+.monitor-completed {
+  border-left: 4px solid var(--success, #23865b);
+}
+
+.monitor-checkin-top {
+  align-items: flex-start;
+}
+
+.monitor-checkin h3 {
+  margin: 7px 0 3px;
+  font-size: 0.91rem;
+}
+
+.monitor-checkin-top p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+
+.monitor-countdown {
+  flex: 0 0 auto;
+  font-size: 0.83rem;
+  text-align: right;
+}
+
+.monitor-status {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.monitor-status-overdue {
+  color: var(--danger, #d94848);
+}
+
+.monitor-status-due-soon {
+  color: var(--warning, #c58a21);
+}
+
+.monitor-status-completed {
+  color: var(--success, #23865b);
+}
+
+.monitor-checkin-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+
+.monitor-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.monitor-checklist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.monitor-checklist-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.monitor-checklist-header > strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.monitor-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 160ms ease;
+}
+
+.monitor-checklist-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.monitor-checklist-items label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.monitor-checklist-items input {
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+
+.monitor-emergency-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.monitor-emergency-list article {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.monitor-emergency-list article > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.monitor-emergency-list strong {
+  font-size: 0.87rem;
+}
+
+.monitor-emergency-list span {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.monitor-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 0.84rem;
+}
+
+.monitor-notice button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.monitor-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .monitor-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .monitor-checklist-items {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .monitor-page-header,
+  .monitor-notification-panel,
+  .monitor-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .monitor-section-heading select {
+    max-width: none;
+    width: 100%;
+  }
+
+  .monitor-countdown {
+    max-width: 105px;
+    font-size: 0.75rem;
+  }
+
+  .monitor-emergency-list article {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .monitor-emergency-list button {
+    width: 100%;
+  }
+}
+
+/* File: web/src/styles/trip-safety-monitor.css */
+/* End of file */

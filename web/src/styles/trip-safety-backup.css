@@ -1,0 +1,152 @@
+
+/**
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/trip-safety-backup.css
+ * STATUS: NEW FEATURE
+ *
+ * PURPOSE:
+ *   Style the trip safety backup and restore interface.
+ *
+ * DETAILED EXPLANATION:
+ *   - Provides a clear backup import panel.
+ *   - Displays restore results and current local data counts.
+ *   - Supports smaller screens.
+ */
+
+.trip-safety-backup-page {
+  gap: 1.2rem;
+}
+
+.trip-safety-backup-warning {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border, #d9dee8);
+  border-left: 4px solid var(--primary, #2563eb);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+
+.trip-safety-backup-warning strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.trip-safety-backup-warning p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted, #64748b);
+}
+
+.trip-safety-backup-panel {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border, #d9dee8);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+
+.trip-safety-backup-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--surface-subtle, #f1f5f9);
+  font-size: 1.6rem;
+}
+
+.trip-safety-backup-panel h2,
+.trip-safety-restore-summary h2,
+.trip-safety-backup-current h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.trip-safety-backup-panel p {
+  margin: 0.35rem 0 0;
+  color: var(--muted, #64748b);
+  line-height: 1.5;
+}
+
+.trip-safety-backup-file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.trip-safety-backup-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.trip-safety-backup-hint {
+  color: var(--muted, #64748b);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.trip-safety-restore-summary,
+.trip-safety-backup-current {
+  display: grid;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 1px solid var(--border, #d9dee8);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+
+.trip-safety-restore-stats,
+.trip-safety-backup-current-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.trip-safety-restore-stats article,
+.trip-safety-backup-current-stats article {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border, #d9dee8);
+  border-radius: 9px;
+}
+
+.trip-safety-restore-stats strong,
+.trip-safety-backup-current-stats strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.trip-safety-restore-stats span,
+.trip-safety-backup-current-stats span {
+  color: var(--muted, #64748b);
+  font-size: 0.82rem;
+}
+
+.trip-safety-restore-summary > p {
+  margin: 0;
+  color: var(--muted, #64748b);
+}
+
+@media (max-width: 650px) {
+  .trip-safety-restore-stats,
+  .trip-safety-backup-current-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trip-safety-backup-file {
+    width: 100%;
+  }
+}
+
+/* File: web/src/styles/trip-safety-backup.css */
+/* End of file */

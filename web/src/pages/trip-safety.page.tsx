@@ -2,25 +2,31 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: web/src/pages/trip-safety.page.tsx
- * STATUS: NEW FEATURE
+ * STATUS: UPDATED FILE
  *
  * PURPOSE:
- *   Trip-specific emergency planning and safety check-in dashboard.
+ *   Trip safety dashboard with local backup and account synchronization.
  *
  * DETAILED EXPLANATION:
- *   - Creates a safety plan for each saved itinerary.
- *   - Manages emergency contacts and contact details.
- *   - Records accommodation and emergency meeting points.
- *   - Records local emergency numbers supplied by the traveller.
- *   - Creates and tracks scheduled check-ins.
- *   - Exports safety plans as JSON.
+ *   - Creates one safety plan for each saved itinerary.
+ *   - Manages emergency information, contacts and scheduled check-ins.
+ *   - Migrates existing browser plans into the signed-in account.
+ *   - Synchronizes changes with the authenticated Trip Safety API.
+ *   - Retains a browser copy and supports JSON backup export.
+ *   - Prevents deletion from appearing successful when cloud deletion fails.
  *
  * SECURITY:
- *   Data is stored in browser-local storage only.
- *   No location is collected or shared automatically.
+ *   - The server enforces account ownership.
+ *   - Browser storage is a local convenience copy, not the cloud authority.
+ *   - No automatic location sharing, emergency calling or messaging occurs.
  */
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 
 import {
   EmptyState,
@@ -47,6 +53,12 @@ import {
   type TripSafetyStore,
 } from "../lib/trip-safety";
 
+import {
+  migrateLocalTripSafetyPlans,
+  synchronizeTripSafetyPlans,
+  tripSafetyApi,
+} from "../lib/trip-safety-api";
+
 import type { PageRoute } from "../lib/page-registry";
 
 import "../styles/trip-safety.css";
@@ -61,6 +73,8 @@ export const route: PageRoute = {
   },
 };
 
+type CheckInMethod = "call" | "message" | "app" | "in-person";
+
 function downloadBackup(content: string) {
   const blob = new Blob(
     [content],
@@ -69,7 +83,6 @@ function downloadBackup(content: string) {
 
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
-
   const date = new Date().toISOString().slice(0, 10);
 
   anchor.href = url;
@@ -94,6 +107,7 @@ function formatDate(value: string): string {
 
 function TripSafetyPlanCard({
   plan,
+  itineraryTitle,
   onDelete,
   onUpdate,
   onAddContact,
@@ -103,17 +117,11 @@ function TripSafetyPlanCard({
   onDeleteCheckIn,
 }: {
   plan: TripSafetyPlan;
+  itineraryTitle: string;
   onDelete: (id: string) => void;
   onUpdate: (
     id: string,
-    changes: Partial<Pick<
-      TripSafetyPlan,
-      | "emergencyMeetingPoint"
-      | "accommodationAddress"
-      | "localEmergencyNumbers"
-      | "medicalNotes"
-      | "safetyNotes"
-    >>,
+    changes: Parameters<typeof updateTripSafetyPlan>[2],
   ) => void;
   onAddContact: (
     id: string,
@@ -131,7 +139,7 @@ function TripSafetyPlanCard({
     input: {
       title: string;
       scheduledAt: string;
-      method: "call" | "message" | "app" | "in-person";
+      method: CheckInMethod;
       contactId: string | null;
       notes: string;
     },
@@ -148,9 +156,8 @@ function TripSafetyPlanCard({
 
   const [checkInTitle, setCheckInTitle] = useState("");
   const [checkInDate, setCheckInDate] = useState("");
-  const [checkInMethod, setCheckInMethod] = useState<
-    "call" | "message" | "app" | "in-person"
-  >("message");
+  const [checkInMethod, setCheckInMethod] =
+    useState<CheckInMethod>("message");
   const [checkInContact, setCheckInContact] = useState("");
   const [checkInNotes, setCheckInNotes] = useState("");
 
@@ -158,7 +165,6 @@ function TripSafetyPlanCard({
 
   function submitContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     if (!contactName.trim()) return;
 
     onAddContact(plan.id, {
@@ -178,12 +184,15 @@ function TripSafetyPlanCard({
 
   function submitCheckIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     if (!checkInTitle.trim() || !checkInDate) return;
+
+    const scheduledAt = new Date(checkInDate);
+
+    if (Number.isNaN(scheduledAt.getTime())) return;
 
     onAddCheckIn(plan.id, {
       title: checkInTitle.trim(),
-      scheduledAt: new Date(checkInDate).toISOString(),
+      scheduledAt: scheduledAt.toISOString(),
       method: checkInMethod,
       contactId: checkInContact || null,
       notes: checkInNotes.trim(),
@@ -200,7 +209,7 @@ function TripSafetyPlanCard({
       <header className="trip-safety-plan-header">
         <div>
           <span className="trip-safety-eyebrow">TRIP SAFETY PLAN</span>
-          <h2>{plan.itineraryId}</h2>
+          <h2>{itineraryTitle || plan.itineraryId}</h2>
           <p>
             {plan.contacts.length} emergency contact(s) ·{" "}
             {plan.checkIns.length} check-in(s)
@@ -314,7 +323,9 @@ function TripSafetyPlanCard({
           <section className="trip-safety-section">
             <div>
               <h3>Emergency contacts</h3>
-              <p>People who should know about your trip or be contacted if needed.</p>
+              <p>
+                People who should know about your trip or be contacted if needed.
+              </p>
             </div>
 
             {plan.contacts.length === 0 ? (
@@ -496,7 +507,7 @@ function TripSafetyPlanCard({
                   <select
                     value={checkInMethod}
                     onChange={(event) => setCheckInMethod(
-                      event.target.value as typeof checkInMethod,
+                      event.target.value as CheckInMethod,
                     )}
                   >
                     <option value="message">Message</option>
@@ -534,7 +545,11 @@ function TripSafetyPlanCard({
               <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={!checkInTitle.trim() || !checkInDate || plan.checkIns.length >= 200}
+                disabled={
+                  !checkInTitle.trim() ||
+                  !checkInDate ||
+                  plan.checkIns.length >= 200
+                }
               >
                 Add check-in
               </button>
@@ -554,11 +569,113 @@ export default function TripSafetyPage() {
   );
 
   const [storageAvailable, setStorageAvailable] = useState(true);
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudAvailable, setCloudAvailable] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncLabel, setSyncLabel] = useState("Connecting to your account...");
   const [notice, setNotice] = useState<string | null>(null);
 
+  /*
+   * Load the account copy first, then migrate browser-only plans.
+   * Local data remains available if the API cannot be reached.
+   */
+  useEffect(() => {
+    let active = true;
+
+    async function initializeCloudSync() {
+      const localStore = readTripSafetyStore();
+
+      try {
+        const plans = await migrateLocalTripSafetyPlans(localStore);
+
+        if (!active) return;
+
+        const nextStore: TripSafetyStore = {
+          version: 1,
+          plans,
+        };
+
+        writeTripSafetyStore(nextStore);
+        setStore(nextStore);
+        setCloudAvailable(true);
+        setSyncLabel("Account sync connected");
+      } catch {
+        if (!active) return;
+
+        setCloudAvailable(false);
+        setSyncLabel("Local backup mode — account sync unavailable");
+        setNotice(
+          "Your browser copy is available, but the server could not be reached. Changes will remain local until account sync is restored.",
+        );
+      } finally {
+        if (active) setCloudReady(true);
+      }
+    }
+
+    void initializeCloudSync();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  /*
+   * Always retain the local browser copy.
+   */
   useEffect(() => {
     setStorageAvailable(writeTripSafetyStore(store));
   }, [store]);
+
+  /*
+   * Debounce account writes while the user is editing fields.
+   */
+  useEffect(() => {
+    if (!cloudReady || !cloudAvailable) return;
+
+    const timeout = window.setTimeout(async () => {
+      setSyncing(true);
+
+      try {
+        const plans = await synchronizeTripSafetyPlans(store.plans);
+
+        setStore((current) => {
+          const localById = new Map(
+            current.plans.map((plan) => [plan.id, plan]),
+          );
+
+          const reconciled = plans.map((remotePlan) => {
+            const localPlan = localById.get(remotePlan.id);
+
+            if (
+              localPlan &&
+              Date.parse(localPlan.updatedAt) >
+                Date.parse(remotePlan.updatedAt)
+            ) {
+              return localPlan;
+            }
+
+            return remotePlan;
+          });
+
+          return {
+            ...current,
+            plans: reconciled,
+          };
+        });
+
+        setSyncLabel("All changes synchronized");
+      } catch {
+        setSyncLabel("Sync paused — local copy retained");
+        setNotice(
+          "The latest changes could not be synchronized. Your browser copy has been retained; try again when the connection is restored.",
+        );
+      } finally {
+        setSyncing(false);
+      }
+    }, 900);
+
+    return () => window.clearTimeout(timeout);
+  }, [store.plans, cloudReady, cloudAvailable]);
 
   const plansByTrip = useMemo(
     () => new Map(store.plans.map((plan) => [plan.itineraryId, plan])),
@@ -623,7 +740,7 @@ export default function TripSafetyPage() {
     input: {
       title: string;
       scheduledAt: string;
-      method: "call" | "message" | "app" | "in-person";
+      method: CheckInMethod;
       contactId: string | null;
       notes: string;
     },
@@ -634,13 +751,30 @@ export default function TripSafetyPage() {
     }));
   }
 
-  function handleDeletePlan(id: string) {
+  async function handleDeletePlan(id: string) {
     if (!window.confirm("Delete this entire trip safety plan?")) return;
 
-    setStore((current) => ({
-      ...current,
-      plans: deleteTripSafetyPlan(current.plans, id),
-    }));
+    if (!cloudAvailable) {
+      setNotice(
+        "Deletion is unavailable while account sync is disconnected. Reconnect before deleting this plan so the account copy is also removed.",
+      );
+      return;
+    }
+
+    try {
+      await tripSafetyApi.remove(id);
+
+      setStore((current) => ({
+        ...current,
+        plans: deleteTripSafetyPlan(current.plans, id),
+      }));
+
+      setNotice("Trip safety plan deleted from your account.");
+    } catch {
+      setNotice(
+        "The plan could not be deleted from your account. It has been kept locally.",
+      );
+    }
   }
 
   function handleExport() {
@@ -650,6 +784,36 @@ export default function TripSafetyPage() {
     } catch {
       setNotice("Could not export the trip safety backup.");
     }
+  }
+
+  function handleRetrySync() {
+    setCloudReady(false);
+    setCloudAvailable(false);
+    setSyncLabel("Reconnecting to your account...");
+    setNotice(null);
+
+    void (async () => {
+      try {
+        const plans = await migrateLocalTripSafetyPlans(
+          readTripSafetyStore(),
+        );
+
+        const nextStore: TripSafetyStore = {
+          version: 1,
+          plans,
+        };
+
+        writeTripSafetyStore(nextStore);
+        setStore(nextStore);
+        setCloudAvailable(true);
+        setSyncLabel("Account sync connected");
+      } catch {
+        setSyncLabel("Local backup mode — account sync unavailable");
+        setNotice("Could not reconnect. Your browser copy remains available.");
+      } finally {
+        setCloudReady(true);
+      }
+    })();
   }
 
   return (
@@ -676,23 +840,55 @@ export default function TripSafetyPage() {
         emergency numbers before travelling.
       </Notice>
 
+      <section className="trip-safety-privacy">
+        <strong>Keep your safety plan private</strong>
+        <p>
+          When account sync is connected, plans are stored against your
+          signed-in account and remain available across supported devices.
+          A browser copy is also retained. They are not shared with your
+          contacts. Avoid recording passwords, payment details or unnecessary
+          sensitive information.
+        </p>
+      </section>
+
+      <section className="trip-safety-sync-status">
+        <div>
+          <strong>{syncLabel}</strong>
+          <span>
+            {syncing
+              ? "Saving your latest changes..."
+              : cloudAvailable
+                ? "Your account and browser copies are available."
+                : "Your browser copy remains available."}
+          </span>
+        </div>
+
+        {!cloudAvailable ? (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={handleRetrySync}
+            disabled={!cloudReady}
+          >
+            Retry connection
+          </button>
+        ) : null}
+      </section>
+
       {notice ? <Notice kind="ok">{notice}</Notice> : null}
 
       {!storageAvailable ? (
         <Notice kind="warn">
           Browser storage is unavailable or full. Export your data and avoid
-          relying on unsaved changes.
+          relying on unsaved local changes.
         </Notice>
       ) : null}
 
-      <section className="trip-safety-privacy">
-        <strong>Keep your safety plan private</strong>
-        <p>
-          Plans are stored in this browser and are not synchronized to your
-          account or shared with your contacts. Avoid recording passwords,
-          payment details or unnecessary sensitive information.
-        </p>
-      </section>
+      {!cloudReady ? (
+        <Notice kind="info">
+          Checking your account and migrating any existing browser plans...
+        </Notice>
+      ) : null}
 
       <section className="trip-safety-summary">
         <article>
@@ -706,13 +902,19 @@ export default function TripSafetyPage() {
         <article>
           <span>Emergency contacts</span>
           <strong>
-            {store.plans.reduce((sum, plan) => sum + plan.contacts.length, 0)}
+            {store.plans.reduce(
+              (sum, plan) => sum + plan.contacts.length,
+              0,
+            )}
           </strong>
         </article>
         <article>
           <span>Scheduled check-ins</span>
           <strong>
-            {store.plans.reduce((sum, plan) => sum + plan.checkIns.length, 0)}
+            {store.plans.reduce(
+              (sum, plan) => sum + plan.checkIns.length,
+              0,
+            )}
           </strong>
         </article>
       </section>
@@ -778,6 +980,7 @@ export default function TripSafetyPage() {
               <TripSafetyPlanCard
                 key={plan.id}
                 plan={plan}
+                itineraryTitle={itinerary?.title ?? plan.itineraryId}
                 onDelete={handleDeletePlan}
                 onUpdate={handleUpdate}
                 onAddContact={handleAddContact}
