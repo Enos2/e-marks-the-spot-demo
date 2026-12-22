@@ -1,0 +1,413 @@
+
+/**
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/trip-safety.css
+ * STATUS: NEW FEATURE
+ *
+ * PURPOSE:
+ *   Responsive styling for trip safety and emergency planning.
+ *
+ * DETAILED EXPLANATION:
+ *   - Styles trip selection and safety plan cards.
+ *   - Organizes contact and check-in records.
+ *   - Provides responsive form layouts and progress indicators.
+ */
+
+/* Page and summary */
+
+.trip-safety-page {
+  min-width: 0;
+}
+
+.trip-safety-privacy {
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.trip-safety-privacy strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.trip-safety-privacy p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.trip-safety-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.trip-safety-summary article {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.trip-safety-summary span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.trip-safety-summary strong {
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section headings */
+
+.trip-safety-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trip-safety-section-heading h2,
+.trip-safety-create h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.trip-safety-section-heading p,
+.trip-safety-create > div > p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.trip-safety-section-heading > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* Trip selection */
+
+.trip-safety-create,
+.trip-safety-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trip-safety-trip-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trip-safety-trip-picker article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.trip-safety-trip-picker article > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trip-safety-trip-picker strong {
+  overflow-wrap: anywhere;
+  font-size: 0.87rem;
+}
+
+.trip-safety-trip-picker span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* Plan card */
+
+.trip-safety-plans {
+  gap: 14px;
+}
+
+.trip-safety-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+}
+
+.trip-safety-plan-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.trip-safety-eyebrow {
+  color: var(--muted);
+  font-size: 0.69rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.trip-safety-plan-header h2 {
+  margin: 5px 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.trip-safety-plan-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.trip-safety-score {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 70px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.trip-safety-score strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-safety-score span {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.trip-safety-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.trip-safety-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 180ms ease;
+}
+
+.trip-safety-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Sections and forms */
+
+.trip-safety-section {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.trip-safety-section > div:first-child h3,
+.trip-safety-form h4 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.trip-safety-section > div:first-child p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.trip-safety-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.trip-safety-fields .field {
+  min-width: 0;
+}
+
+.trip-safety-fields .field input,
+.trip-safety-fields .field textarea,
+.trip-safety-fields .field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.trip-safety-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.trip-safety-form > button {
+  align-self: flex-start;
+}
+
+.trip-safety-empty {
+  margin: 0;
+  padding: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+/* Emergency contacts */
+
+.trip-safety-contact-list,
+.trip-safety-checkin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trip-safety-contact {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.trip-safety-contact > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trip-safety-contact strong {
+  font-size: 0.88rem;
+}
+
+.trip-safety-contact span,
+.trip-safety-contact p {
+  color: var(--muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.trip-safety-contact p {
+  margin: 3px 0 0;
+}
+
+/* Check-ins */
+
+.trip-safety-checkin {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.trip-safety-checkin.is-complete {
+  background: var(--surface-2);
+}
+
+.trip-safety-checkin-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.trip-safety-checkin-main input {
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+
+.trip-safety-checkin-main > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trip-safety-checkin-main strong {
+  font-size: 0.87rem;
+}
+
+.trip-safety-checkin-main span span {
+  color: var(--muted);
+  font-size: 0.77rem;
+  overflow-wrap: anywhere;
+}
+
+.trip-safety-checkin.is-complete .trip-safety-checkin-main strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+/* Responsive */
+
+@media (max-width: 760px) {
+  .trip-safety-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trip-safety-trip-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .trip-safety-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .trip-safety-plan-header {
+    align-items: flex-start;
+  }
+
+  .trip-safety-score {
+    width: 62px;
+    height: 62px;
+  }
+
+  .trip-safety-contact,
+  .trip-safety-checkin {
+    flex-direction: column;
+  }
+
+  .trip-safety-form > button {
+    width: 100%;
+  }
+}
+
+/* File: web/src/styles/trip-safety.css */
+/* End of file */
