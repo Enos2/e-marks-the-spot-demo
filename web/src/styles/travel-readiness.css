@@ -1,0 +1,415 @@
+
+/**
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-readiness.css
+ * STATUS: NEW FEATURE
+ *
+ * PURPOSE:
+ *   Responsive styling for the Travel Readiness dashboard.
+ *
+ * DETAILED EXPLANATION:
+ *   - Styles overview metrics and readiness cards.
+ *   - Shows readiness progress and preparation checks.
+ *   - Supports budget summaries and responsive action links.
+ */
+
+/* Overview */
+
+.travel-readiness-page {
+  min-width: 0;
+}
+
+.travel-readiness-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-readiness-overview article {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.travel-readiness-overview article span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.travel-readiness-overview article strong {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-readiness-generated {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+/* Trip list */
+
+.travel-readiness-trip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.travel-readiness-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.travel-readiness-section-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.travel-readiness-section-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.travel-readiness-section-heading > span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.travel-readiness-trip {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+}
+
+.travel-readiness-trip-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.travel-readiness-trip-title {
+  min-width: 0;
+}
+
+.travel-readiness-eyebrow {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.travel-readiness-trip-title h2 {
+  margin: 5px 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.travel-readiness-trip-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.travel-readiness-score {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.travel-readiness-score strong {
+  font-size: 1.3rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-readiness-score span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.travel-readiness-score.is-good {
+  border-color: var(--success);
+}
+
+.travel-readiness-score.is-medium {
+  border-color: var(--warning);
+}
+
+.travel-readiness-score.is-low {
+  border-color: var(--danger);
+}
+
+.travel-readiness-progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.travel-readiness-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 180ms ease;
+}
+
+/* Metrics */
+
+.travel-readiness-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.travel-readiness-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.travel-readiness-metrics strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-readiness-metrics span {
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+
+/* Checks */
+
+.travel-readiness-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.travel-readiness-check-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.travel-readiness-check-heading h3,
+.travel-readiness-budget-list h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.travel-readiness-check-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.travel-readiness-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.travel-readiness-check {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.travel-readiness-check:last-child {
+  border-bottom: 0;
+}
+
+.travel-readiness-check > div {
+  min-width: 0;
+}
+
+.travel-readiness-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.travel-readiness-status.is-success {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.travel-readiness-status.is-warning {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.travel-readiness-status.is-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.travel-readiness-status.is-neutral {
+  color: var(--muted);
+}
+
+.travel-readiness-check strong {
+  font-size: 0.86rem;
+}
+
+.travel-readiness-check p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.travel-readiness-check-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Budgets */
+
+.travel-readiness-budget-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.travel-readiness-budget-list h3 {
+  margin-bottom: 2px;
+}
+
+.travel-readiness-budget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.travel-readiness-budget > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.travel-readiness-budget strong {
+  font-size: 0.84rem;
+}
+
+.travel-readiness-budget span {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.travel-readiness-budget > span {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.travel-readiness-budget .is-over-budget {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* Actions */
+
+.travel-readiness-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 3px;
+}
+
+/* Responsive */
+
+@media (max-width: 760px) {
+  .travel-readiness-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-readiness-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .travel-readiness-trip-header {
+    align-items: flex-start;
+  }
+
+  .travel-readiness-score {
+    width: 65px;
+    height: 65px;
+  }
+
+  .travel-readiness-check {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .travel-readiness-check-label {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .travel-readiness-budget {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .travel-readiness-budget > span {
+    text-align: left;
+  }
+
+  .travel-readiness-actions {
+    flex-direction: column;
+  }
+
+  .travel-readiness-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+ /* File: web/src/styles/travel-readiness.css */
+/* End of file */
