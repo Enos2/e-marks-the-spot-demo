@@ -2,7 +2,7 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: server/src/app.ts
- * STATUS: UPDATED FILE - integrates collection backup restoration.
+ * STATUS: UPDATED FILE
  *
  * PURPOSE:
  *   Builds the Express application, applies security middleware,
@@ -14,17 +14,14 @@
  *   - Captures collection activity and enforces collection entitlements.
  *   - Mounts collection activity, transfer and collection routes.
  *   - Mounts all remaining application modules.
+ *   - Mounts the private Trip Safety API for cross-device storage.
  *   - Keeps 404 and error handlers at the end.
- *
- * COLLECTION FEATURES:
- *   - Collection activity capture.
- *   - Collection entitlement enforcement.
- *   - Collection activity timeline.
- *   - Collection backup restoration.
  *
  * AI NOTE:
  *   Keep applySecurity() first and errorHandler last.
  *   Keep collection middleware before collection routes.
+ *   Trip safety endpoints must remain behind their router's
+ *   authentication middleware.
  */
 
 import express, {
@@ -92,6 +89,7 @@ import { recommendationsRouter } from "./modules/recommendations/recommendations
 import { socialRouter } from "./modules/social/social";
 import { suggestRouter } from "./modules/suggest/suggest";
 import { usersRouter } from "./modules/users/users";
+import { tripSafetyRouter } from "./modules/trip-safety/trip-safety";
 
 /**
  * Hides the secret part of the M-Pesa callback address
@@ -248,6 +246,15 @@ export function createApp(): Application {
   app.use("/api/v1/help", helpRouter);
   app.use("/api/v1/ai", aiRouter);
   app.use("/api/v1/recommendations", recommendationsRouter);
+
+  /*
+   * Private trip safety plans.
+   * Every endpoint in this router requires authentication.
+   */
+  app.use(
+    "/api/v1/trip-safety",
+    tripSafetyRouter,
+  );
 
   app.use("/api/v1/admin/jobs", adminJobsRouter);
   app.use("/api/v1/admin/payments", adminPaymentsRouter);
