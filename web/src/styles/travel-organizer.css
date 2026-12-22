@@ -1,0 +1,296 @@
+
+ /**
+  * PROJECT: E Marks the Spot
+  * FILE: web/src/styles/travel-organizer.css
+  * STATUS: NEW FEATURE
+  *
+  * PURPOSE:
+  *   Responsive styling for travel bookings and document management.
+  *
+  * DETAILED EXPLANATION:
+  *   Styles booking forms, document registers, record cards,
+  *   status indicators, expiry warnings and responsive layouts.
+  */
+
+.travel-organizer-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-organizer-security-note {
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.travel-organizer-security-note strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.travel-organizer-security-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.travel-organizer-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-organizer-summary article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.travel-organizer-summary article span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.travel-organizer-summary article strong {
+  font-size: 1.6rem;
+}
+
+.travel-organizer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.travel-organizer-form-card {
+  padding: 20px;
+}
+
+.travel-organizer-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.travel-organizer-section-heading h2 {
+  margin: 5px 0;
+}
+
+.travel-organizer-section-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+}
+
+.travel-organizer-eyebrow {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.travel-organizer-icon {
+  font-size: 2rem;
+}
+
+.travel-organizer-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.travel-organizer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.travel-organizer-records {
+  display: grid;
+  gap: 16px;
+}
+
+.travel-organizer-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+}
+
+.travel-organizer-record-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.travel-organizer-record-grid > div {
+  min-width: 0;
+}
+
+.travel-organizer-card {
+  display: grid;
+  gap: 15px;
+  height: 100%;
+  padding: 18px;
+}
+
+.travel-organizer-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.travel-organizer-card-heading h3 {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.travel-organizer-type {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.travel-organizer-status,
+.travel-organizer-expiry {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.status-confirmed,
+.expiry-ok {
+  color: var(--success, #16834b);
+}
+
+.status-cancelled,
+.expiry-expired {
+  color: var(--danger, #c43d3d);
+}
+
+.status-pending,
+.expiry-warning {
+  color: var(--warning, #a66a08);
+}
+
+.travel-organizer-details {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.7fr) minmax(0, 1.3fr);
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.travel-organizer-details dt {
+  color: var(--muted);
+}
+
+.travel-organizer-details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+
+.travel-organizer-notes {
+  margin: 0;
+  padding: 11px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.travel-organizer-card-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.travel-organizer-status-control {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.travel-organizer-status-control select {
+  min-width: 135px;
+}
+
+.travel-organizer-linked-trip {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 760px) {
+  .travel-organizer-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-organizer-record-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-organizer-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .travel-organizer-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .travel-organizer-form-card,
+  .travel-organizer-card {
+    padding: 14px;
+  }
+
+  .travel-organizer-card-heading {
+    flex-direction: column;
+  }
+
+  .travel-organizer-card-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .travel-organizer-card-actions .btn {
+    width: 100%;
+  }
+
+  .travel-organizer-summary article {
+    padding: 12px;
+  }
+
+  .travel-organizer-summary article strong {
+    font-size: 1.35rem;
+  }
+
+  .travel-organizer-tabs .btn {
+    flex: 1;
+  }
+}
+
+/* File: web/src/styles/travel-organizer.css */
+/* End of file */

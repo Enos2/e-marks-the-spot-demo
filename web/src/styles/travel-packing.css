@@ -1,0 +1,350 @@
+
+/**
+ * PROJECT: E Marks the Spot
+ * FILE: web/src/styles/travel-packing.css
+ * STATUS: NEW FEATURE
+ *
+ * PURPOSE:
+ *   Responsive styling for travel packing and trip readiness.
+ *
+ * DETAILED EXPLANATION:
+ *   Styles checklist creation, progress indicators, category groups,
+ *   essential-item labels, document notes and responsive layouts.
+ */
+
+.travel-packing-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.travel-packing-storage-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.travel-packing-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.travel-packing-overview article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.travel-packing-overview article span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.travel-packing-overview article strong {
+  font-size: 1.65rem;
+  line-height: 1.2;
+}
+
+.travel-packing-create,
+.travel-packing-add-item {
+  padding: 20px;
+}
+
+.travel-packing-section-heading,
+.travel-packing-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.travel-packing-section-heading h2 {
+  margin: 5px 0;
+}
+
+.travel-packing-section-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+}
+
+.travel-packing-eyebrow {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.travel-packing-heading-icon {
+  font-size: 2rem;
+}
+
+.travel-packing-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.travel-packing-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.travel-packing-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.travel-packing-essential-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.9rem;
+}
+
+.travel-packing-essential-toggle input {
+  width: 17px;
+  height: 17px;
+}
+
+.travel-packing-saved {
+  display: grid;
+  gap: 16px;
+}
+
+.travel-packing-list {
+  display: grid;
+  gap: 16px;
+}
+
+.travel-packing-card {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+.travel-packing-destination {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.travel-packing-card-heading h3 {
+  margin: 6px 0;
+}
+
+.travel-packing-progress {
+  display: grid;
+  gap: 9px;
+}
+
+.travel-packing-progress-label,
+.travel-packing-readiness {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.travel-packing-progress-label span,
+.travel-packing-readiness > span {
+  color: var(--muted);
+}
+
+.travel-packing-progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--border);
+}
+
+.travel-packing-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transition: width 180ms ease;
+}
+
+.travel-packing-ready {
+  color: var(--success, #16834b);
+}
+
+.travel-packing-pending {
+  color: var(--muted);
+}
+
+.travel-packing-categories {
+  display: grid;
+  gap: 17px;
+}
+
+.travel-packing-category {
+  display: grid;
+  gap: 8px;
+}
+
+.travel-packing-category h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.travel-packing-category h4 span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.travel-packing-items {
+  display: grid;
+}
+
+.travel-packing-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+}
+
+.travel-packing-item label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 9px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.travel-packing-item label span {
+  overflow-wrap: anywhere;
+}
+
+.travel-packing-item input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.travel-packing-item.is-completed label span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.travel-packing-essential {
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.travel-packing-remove {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.travel-packing-remove:hover {
+  background: var(--surface);
+  color: var(--danger, #c43d3d);
+}
+
+.travel-packing-notes {
+  display: grid;
+  gap: 9px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.travel-packing-notes label {
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+
+.travel-packing-notes textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.travel-packing-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 760px) {
+  .travel-packing-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-packing-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .travel-packing-card,
+  .travel-packing-create,
+  .travel-packing-add-item {
+    padding: 14px;
+  }
+
+  .travel-packing-card-heading {
+    flex-direction: column;
+  }
+
+  .travel-packing-card-heading > button {
+    width: 100%;
+  }
+
+  .travel-packing-action-row {
+    flex-direction: column;
+  }
+
+  .travel-packing-action-row .btn {
+    width: 100%;
+  }
+
+  .travel-packing-overview article {
+    padding: 13px;
+  }
+
+  .travel-packing-overview article strong {
+    font-size: 1.35rem;
+  }
+}
+
+/* File: web/src/styles/travel-packing.css */
+/* End of file */
