@@ -1,32 +1,46 @@
+
 /**
  * PROJECT: E Marks the Spot
  * FILE: mobile/app/(tabs)/_layout.tsx
- * STATUS: NEW FILE
+ * STATUS: UPDATED FEATURE
  *
  * PURPOSE:
- *   The bottom tab bar of the signed-in E Marks the Spot mobile app: Home, Explore, Hunts and Profile.
+ *   Register the signed-in mobile navigation.
  *
  * DETAILED EXPLANATION:
- *   The (tabs) folder is a route group. Each file in it is one tab, shown at /home, /explore, /hunts and /profile.
- *   - Home     : mark the spot you are standing on (and later: your recent marks)
- *   - Explore  : discover marks and places from other explorers, recommendations (later)
- *   - Hunts    : treasure hunts, open or invite-only, with chat (later)
- *   - Profile  : your account, and later settings, trusted contacts and the "I am lost" setup
- *   The tab bar takes its colours from the theme so it follows dark mode. The default top header is hidden because each
- *   screen draws its own title. Tab icons are emoji, which avoids an extra icon library for now.
+ *   Visible tabs:
+ *   - Home
+ *   - Explore
+ *   - Hunts
+ *   - Safety
+ *   - Contacts
+ *   - Help
+ *   - Profile
  *
- * CONNECTS TO: src/lib/theme.ts, app/_layout.tsx (only signed-in users reach this group).
+ *   The Community Help Network is registered as a hidden tab route.
+ *   It is opened from Home and other screens using Expo Router.
  *
- * AI NOTE: Add a new tab by creating a new file in this folder AND a <Tabs.Screen> entry below. The "I am lost" button will
- *          be a persistent, always-reachable control added to the Home tab and the map screens, not a separate tab.
+ * CONNECTS TO:
+ *   mobile/app/(tabs)/*.tsx
+ *   mobile/src/lib/theme.ts
  */
+
 import { Text } from "react-native";
 import { Tabs } from "expo-router";
 import { useTheme } from "../../src/lib/theme";
 
 function tabIcon(emoji: string) {
   return function TabIcon({ focused }: { focused: boolean }) {
-    return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{emoji}</Text>;
+    return (
+      <Text
+        style={{
+          fontSize: 19,
+          opacity: focused ? 1 : 0.55,
+        }}
+      >
+        {emoji}
+      </Text>
+    );
   };
 }
 
@@ -39,13 +53,82 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: c.brand,
         tabBarInactiveTintColor: c.muted,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border },
+        tabBarStyle: {
+          backgroundColor: c.surface,
+          borderTopColor: c.border,
+        },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: "600",
+        },
       }}
     >
-      <Tabs.Screen name="home" options={{ title: "Home", tabBarIcon: tabIcon("📍") }} />
-      <Tabs.Screen name="explore" options={{ title: "Explore", tabBarIcon: tabIcon("🧭") }} />
-      <Tabs.Screen name="hunts" options={{ title: "Hunts", tabBarIcon: tabIcon("🗺️") }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: tabIcon("👤") }} />
+      <Tabs.Screen
+        name="home"
+        options={{
+          title: "Home",
+          tabBarIcon: tabIcon("📍"),
+        }}
+      />
+
+      <Tabs.Screen
+        name="explore"
+        options={{
+          title: "Explore",
+          tabBarIcon: tabIcon("🧭"),
+        }}
+      />
+
+      <Tabs.Screen
+        name="hunts"
+        options={{
+          title: "Hunts",
+          tabBarIcon: tabIcon("🗺️"),
+        }}
+      />
+
+      <Tabs.Screen
+        name="safety"
+        options={{
+          title: "Safety",
+          tabBarIcon: tabIcon("🛡️"),
+        }}
+      />
+
+      <Tabs.Screen
+        name="contacts"
+        options={{
+          title: "Contacts",
+          tabBarIcon: tabIcon("👥"),
+        }}
+      />
+
+      <Tabs.Screen
+        name="help"
+        options={{
+          title: "Help",
+          tabBarIcon: tabIcon("🆘"),
+          tabBarLabelStyle: {
+            fontSize: 10,
+            fontWeight: "900",
+          },
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+          tabBarIcon: tabIcon("👤"),
+        }}
+      />
+
+      <Tabs.Screen
+        name="network"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }
