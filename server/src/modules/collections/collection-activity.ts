@@ -231,6 +231,7 @@ collectionActivityRouter.get(
 
     const result = await query<{
       id: string;
+      cursor_t: string;
       event_type: CollectionActivityType;
       details: Record<string, unknown>;
       created_at: Date;
@@ -241,6 +242,7 @@ collectionActivityRouter.get(
     }>(
       `SELECT
          a.id,
+         a.created_at::text AS cursor_t,
          a.event_type,
          a.details,
          a.created_at,

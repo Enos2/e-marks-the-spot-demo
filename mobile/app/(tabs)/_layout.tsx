@@ -5,24 +5,12 @@
  * STATUS: UPDATED FEATURE
  *
  * PURPOSE:
- *   Register the signed-in mobile navigation.
+ *   Register signed-in mobile navigation routes.
  *
  * DETAILED EXPLANATION:
- *   Visible tabs:
- *   - Home
- *   - Explore
- *   - Hunts
- *   - Safety
- *   - Contacts
- *   - Help
- *   - Profile
- *
- *   The Community Help Network is registered as a hidden tab route.
- *   It is opened from Home and other screens using Expo Router.
- *
- * CONNECTS TO:
- *   mobile/app/(tabs)/*.tsx
- *   mobile/src/lib/theme.ts
+ *   - Preserves the visible application tabs.
+ *   - Registers Network and Create Memory as hidden navigation routes.
+ *   - Both hidden routes remain accessible through Expo Router.
  */
 
 import { Text } from "react-native";
@@ -125,6 +113,13 @@ export default function TabsLayout() {
 
       <Tabs.Screen
         name="network"
+        options={{
+          href: null,
+        }}
+      />
+
+      <Tabs.Screen
+        name="create-mark"
         options={{
           href: null,
         }}

@@ -465,7 +465,7 @@ export default function PrivacyAuditPage() {
       ) : null}
 
       {notice ? (
-        <Notice kind="success">{notice}</Notice>
+        <Notice kind="ok">{notice}</Notice>
       ) : null}
 
       {loading && entries.length === 0 ? (

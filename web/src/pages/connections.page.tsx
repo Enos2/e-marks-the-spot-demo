@@ -39,7 +39,7 @@ export const route: PageRoute = {
 
 type ConnectionTab = "followers" | "following" | "friends" | "requests";
 
-const connectionTabs = [
+const connectionTabs: Array<{ id: ConnectionTab; label: string }> = [
   { id: "followers", label: "Followers" },
   { id: "following", label: "Following" },
   { id: "friends", label: "Friends" },

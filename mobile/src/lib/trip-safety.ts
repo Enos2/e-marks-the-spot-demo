@@ -2,18 +2,18 @@
 /**
  * PROJECT: E Marks the Spot
  * FILE: mobile/src/lib/trip-safety.ts
- * STATUS: NEW FEATURE
+ * STATUS: UPDATED FEATURE
  *
  * PURPOSE:
- *   Provide authenticated mobile access to trip safety plans and schedule
- *   local phone reminders for upcoming trip check-ins.
+ *   Provide authenticated mobile access to trip safety plans and
+ *   schedule local phone reminders for upcoming trip check-ins.
  *
  * DETAILED EXPLANATION:
  *   - Uses the existing authenticated /trip-safety API.
  *   - Keeps mobile plan and check-in types aligned with the server schema.
  *   - Schedules local notifications 15 minutes before check-ins.
  *   - Cancels and replaces only notifications created by this feature.
- *   - Does not send check-in details to another person.
+ *   - Uses Expo's typed DATE notification trigger.
  *
  * SECURITY:
  *   - All server operations require the signed-in account.
@@ -170,6 +170,7 @@ export async function scheduleTripSafetyReminders(
     await clearTripSafetyReminders();
 
     const now = Date.now();
+
     const candidates = plans.flatMap((plan) =>
       plan.checkIns.map((checkIn) => ({
         plan,
@@ -213,7 +214,10 @@ export async function scheduleTripSafetyReminders(
               checkInId: item.checkIn.id,
             },
           },
-          trigger: new Date(reminderAt),
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: new Date(reminderAt),
+          },
         });
 
         scheduledCount += 1;

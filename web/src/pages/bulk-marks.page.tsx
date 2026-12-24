@@ -689,7 +689,7 @@ export default function BulkMarksPage() {
       ) : null}
 
       {message ? (
-        <Notice kind="success">
+        <Notice kind="ok">
           {message}
         </Notice>
       ) : null}

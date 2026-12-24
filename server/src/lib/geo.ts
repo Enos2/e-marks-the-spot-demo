@@ -1,28 +1,31 @@
+
 /**
  * PROJECT: E Marks the Spot
  * FILE: server/src/lib/geo.ts
- * STATUS: NEW FILE
+ * STATUS: UPDATED
  *
  * PURPOSE:
- *   Everything about maps and coordinates that more than one server module needs: validated coordinate shapes (zod),
- *   distance maths, footstep-trail processing, PostGIS text builders, and the "stable fuzz" that hides a private location.
+ *   Shared coordinate validation, geographic calculations, trail processing,
+ *   PostGIS text generation, and deterministic privacy-preserving location fuzzing.
  *
  * DETAILED EXPLANATION:
- *   SCHEMAS (zod): coordinateSchema {lat,lng,accuracy?}, trailSchema (2-5000 points, each {lat,lng,t?} where t is a time in
- *   milliseconds), nearbyPoint/bbox query schemas. Query-string values arrive as text, so those use z.coerce.number().
- *   MATHS: haversineMeters (distance between two points), trailLengthMeters, trailDurationSeconds.
- *   simplifyTrail(): the Douglas-Peucker algorithm. A walking trail recorded every second has thousands of points; this
- *   removes points that do not change the shape by more than `toleranceM` metres, so the database stays small and maps stay fast.
- *   POSTGIS TEXT: toPointWkt / toLineStringWkt build "POINT(lng lat)" / "LINESTRING(...)" text from VALIDATED numbers only.
- *   They are always passed to SQL as parameters (ST_GeogFromText($1)), never pasted into the SQL string.
- *   stableFuzz(): moves a location by a FIXED 150-400 metres in a direction derived from an HMAC of the mark id and the server
- *   secret. "Stable" matters: a random offset on every request could be averaged out by an attacker to find the real spot; a
- *   fixed offset cannot be removed without the secret.
+ *   - Zod schemas validate coordinates, trails, nearby searches and map bounds.
+ *   - Haversine calculations measure distances over the Earth's surface.
+ *   - Douglas-Peucker simplifies recorded trails without recursive stack growth.
+ *   - PostGIS helpers produce parameter-ready WKT coordinate strings.
+ *   - stableFuzz uses HMAC-derived bearing and distance with a spherical
+ *     destination-point calculation to maintain the configured offset range.
  *
- * USED BY: marks, hunts, help, recommendations modules and lib/mark-view.ts.
+ * SECURITY:
+ *   Hidden locations must use stableFuzz(), never random per-request offsets.
+ *   The HMAC prevents clients from choosing or predicting offsets without
+ *   access to the server secret.
  *
- * AI NOTE: Longitude comes FIRST in PostGIS (ST_MakePoint(lng, lat)) but latitude comes first in our JSON ({lat, lng}).
- *          Never use fuzzCoordinates() from security-core.ts to DISPLAY a location (it is random per call); use stableFuzz().
+ * USED BY: marks, hunts, help, recommendations and lib/mark-view.ts.
+ *
+ * AI NOTE:
+ *   PostGIS uses longitude first; application JSON uses { lat, lng }.
+ *   Never expose exact coordinates for hidden locations.
  */
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -43,10 +46,21 @@ export const latSchema = z.number().min(-90).max(90);
 export const lngSchema = z.number().min(-180).max(180);
 
 export const coordinateSchema = z
-  .object({ lat: latSchema, lng: lngSchema, accuracy: z.number().min(0).max(100_000).optional() })
+  .object({
+    lat: latSchema,
+    lng: lngSchema,
+    accuracy: z.number().min(0).max(100_000).optional(),
+  })
   .strict();
 
-export const trailPointSchema = z.object({ lat: latSchema, lng: lngSchema, t: z.number().int().min(0).optional() }).strict();
+export const trailPointSchema = z
+  .object({
+    lat: latSchema,
+    lng: lngSchema,
+    t: z.number().int().min(0).optional(),
+  })
+  .strict();
+
 export const trailSchema = z.array(trailPointSchema).min(2).max(5000);
 
 /** Query-string version of a point plus a search radius in metres. */
@@ -67,7 +81,11 @@ export const bboxQuerySchema = z
     limit: z.coerce.number().int().min(1).max(300).default(200),
   })
   .refine(
-    (b) => b.maxLat > b.minLat && b.maxLng > b.minLng && b.maxLat - b.minLat <= 10 && b.maxLng - b.minLng <= 10,
+    (b) =>
+      b.maxLat > b.minLat &&
+      b.maxLng > b.minLng &&
+      b.maxLat - b.minLat <= 10 &&
+      b.maxLng - b.minLng <= 10,
     "The map area is invalid or too large.",
   );
 
@@ -75,112 +93,249 @@ export const bboxQuerySchema = z
 
 const EARTH_RADIUS_M = 6_371_008.8;
 const toRad = (degrees: number): number => (degrees * Math.PI) / 180;
+const toDegrees = (radians: number): number => (radians * 180) / Math.PI;
 
 export function haversineMeters(a: LatLng, b: LatLng): number {
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
-  const s = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) *
+      Math.cos(toRad(b.lat)) *
+      Math.sin(dLng / 2) ** 2;
+
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(s)));
 }
 
 export function trailLengthMeters(points: LatLng[]): number {
   let total = 0;
-  for (let i = 1; i < points.length; i++) total += haversineMeters(points[i - 1]!, points[i]!);
+
+  for (let i = 1; i < points.length; i++) {
+    total += haversineMeters(points[i - 1]!, points[i]!);
+  }
+
   return total;
 }
 
-/** Duration from the earliest to the latest timestamp (milliseconds in, seconds out), or null if times are missing. */
+/**
+ * Duration from the earliest to latest timestamp.
+ * Input timestamps are milliseconds; output is seconds.
+ * Returns null when fewer than two timestamps exist.
+ */
 export function trailDurationSeconds(points: TrailPoint[]): number | null {
   let min = Infinity;
   let max = -Infinity;
   let count = 0;
-  for (const p of points) {
-    if (typeof p.t === "number") {
+
+  for (const point of points) {
+    if (typeof point.t === "number") {
       count++;
-      if (p.t < min) min = p.t;
-      if (p.t > max) max = p.t;
+
+      if (point.t < min) min = point.t;
+      if (point.t > max) max = point.t;
     }
   }
+
   return count < 2 ? null : Math.max(0, Math.round((max - min) / 1000));
 }
 
-/** Douglas-Peucker simplification (iterative, so a long trail cannot overflow the call stack). */
-export function simplifyTrail<T extends LatLng>(points: T[], toleranceM = 3): T[] {
+/**
+ * Douglas-Peucker simplification.
+ * Iterative implementation prevents stack overflow on long trails.
+ */
+export function simplifyTrail<T extends LatLng>(
+  points: T[],
+  toleranceM = 3,
+): T[] {
   if (points.length <= 2) return points;
 
   const lat0 = points[0]!.lat;
   const lng0 = points[0]!.lng;
+
   const kx = 111_320 * Math.cos(toRad(lat0));
   const ky = 110_540;
-  const xy = points.map((p) => ({ x: (p.lng - lng0) * kx, y: (p.lat - lat0) * ky }));
 
-  const distanceToSegment = (p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): number => {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
+  const xy = points.map((point) => ({
+    x: (point.lng - lng0) * kx,
+    y: (point.lat - lat0) * ky,
+  }));
+
+  const distanceToSegment = (
+    point: { x: number; y: number },
+    start: { x: number; y: number },
+    end: { x: number; y: number },
+  ): number => {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
     const lengthSquared = dx * dx + dy * dy;
-    if (lengthSquared === 0) return Math.hypot(p.x - a.x, p.y - a.y);
-    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared));
-    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+
+    if (lengthSquared === 0) {
+      return Math.hypot(point.x - start.x, point.y - start.y);
+    }
+
+    const t = Math.max(
+      0,
+      Math.min(
+        1,
+        ((point.x - start.x) * dx + (point.y - start.y) * dy) /
+          lengthSquared,
+      ),
+    );
+
+    return Math.hypot(
+      point.x - (start.x + t * dx),
+      point.y - (start.y + t * dy),
+    );
   };
 
   const keep = new Array<boolean>(points.length).fill(false);
+
   keep[0] = true;
   keep[points.length - 1] = true;
+
   const stack: Array<[number, number]> = [[0, points.length - 1]];
 
   while (stack.length > 0) {
     const [start, end] = stack.pop()!;
+
     let maxDistance = -1;
     let index = -1;
+
     for (let i = start + 1; i < end; i++) {
-      const d = distanceToSegment(xy[i]!, xy[start]!, xy[end]!);
-      if (d > maxDistance) {
-        maxDistance = d;
+      const distance = distanceToSegment(
+        xy[i]!,
+        xy[start]!,
+        xy[end]!,
+      );
+
+      if (distance > maxDistance) {
+        maxDistance = distance;
         index = i;
       }
     }
+
     if (index !== -1 && maxDistance > toleranceM) {
       keep[index] = true;
       stack.push([start, index], [index, end]);
     }
   }
-  return points.filter((_, i) => keep[i]);
+
+  return points.filter((_, index) => keep[index]);
 }
 
 /* ---------------------------- PostGIS text ---------------------------- */
 
-const fmt = (n: number): string => n.toFixed(7);
+const fmt = (number: number): string => number.toFixed(7);
 
-/** "POINT(lng lat)" for ST_GeogFromText($n). Only pass numbers that already passed zod validation. */
+/** Produces POINT(lng lat) for ST_GeogFromText($n). */
 export function toPointWkt(point: LatLng): string {
   return `POINT(${fmt(point.lng)} ${fmt(point.lat)})`;
 }
 
-/** "LINESTRING(lng lat, ...)" for ST_GeogFromText($n). Needs at least 2 points. */
+/** Produces LINESTRING(lng lat, ...) for ST_GeogFromText($n). */
 export function toLineStringWkt(points: LatLng[]): string {
-  if (points.length < 2) throw new Error("A trail needs at least 2 points");
-  return `LINESTRING(${points.map((p) => `${fmt(p.lng)} ${fmt(p.lat)}`).join(", ")})`;
+  if (points.length < 2) {
+    throw new Error("A trail needs at least 2 points");
+  }
+
+  return `LINESTRING(${points
+    .map((point) => `${fmt(point.lng)} ${fmt(point.lat)}`)
+    .join(", ")})`;
 }
 
 /* ---------------------------- privacy ---------------------------- */
 
-export const roundCoord = (n: number): number => Math.round(n * 1e5) / 1e5;
+export const roundCoord = (number: number): number =>
+  Math.round(number * 1e5) / 1e5;
 
 /**
- * Shifts a location by a FIXED distance (minM..maxM) in a FIXED direction derived from HMAC(secret, seedId).
- * The same seedId always gives the same result, so repeated requests reveal nothing extra.
+ * Returns a deterministic privacy-preserving coordinate.
+ *
+ * The HMAC derives:
+ *   - A stable bearing between 0 and 360 degrees.
+ *   - A stable distance between minM and maxM.
+ *
+ * The spherical destination-point formula is used instead of approximate
+ * metres-per-degree conversion. This avoids the distance drift that caused
+ * offsets to exceed the configured maximum.
+ *
+ * The same seed and secret always produce the same destination.
  */
-export function stableFuzz(lat: number, lng: number, seedId: string, minM = 150, maxM = 400): LatLng {
+export function stableFuzz(
+  lat: number,
+  lng: number,
+  seedId: string,
+  minM = 150,
+  maxM = 400,
+): LatLng {
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+    throw new RangeError("Invalid coordinates supplied to stableFuzz");
+  }
+
+  if (
+    !Number.isFinite(minM) ||
+    !Number.isFinite(maxM) ||
+    minM < 0 ||
+    maxM < minM
+  ) {
+    throw new RangeError("Invalid distance range supplied to stableFuzz");
+  }
+
+  if (!seedId || typeof seedId !== "string") {
+    throw new TypeError("stableFuzz requires a non-empty seed identifier");
+  }
+
   const digest = crypto
     .createHmac("sha256", Buffer.from(env.FIELD_ENCRYPTION_KEY, "hex"))
     .update(`fuzz:${seedId}`)
     .digest();
-  const angle = (digest.readUInt32BE(0) / 0x1_0000_0000) * 2 * Math.PI;
-  const distance = minM + Math.sqrt(digest.readUInt32BE(4) / 0x1_0000_0000) * (maxM - minM);
-  const metersPerDegreeLng = 111_320 * Math.max(Math.cos(toRad(lat)), 0.01);
+
+  const bearing =
+    (digest.readUInt32BE(0) / 0x1_0000_0000) * 2 * Math.PI;
+
+  const distance =
+    minM +
+    (digest.readUInt32BE(4) / 0x1_0000_0000) * (maxM - minM);
+
+  const angularDistance = distance / EARTH_RADIUS_M;
+
+  const lat1 = toRad(lat);
+  const lng1 = toRad(lng);
+
+  const sinLat1 = Math.sin(lat1);
+  const cosLat1 = Math.cos(lat1);
+
+  const sinAngularDistance = Math.sin(angularDistance);
+  const cosAngularDistance = Math.cos(angularDistance);
+
+  const lat2 = Math.asin(
+    sinLat1 * cosAngularDistance +
+      cosLat1 * sinAngularDistance * Math.cos(bearing),
+  );
+
+  const lng2 =
+    lng1 +
+    Math.atan2(
+      Math.sin(bearing) *
+        sinAngularDistance *
+        cosLat1,
+      cosAngularDistance - sinLat1 * Math.sin(lat2),
+    );
+
+  const normalizedLng =
+    ((toDegrees(lng2) + 540) % 360) - 180;
+
   return {
-    lat: Math.max(-90, Math.min(90, lat + (distance * Math.sin(angle)) / 110_540)),
-    lng: Math.max(-180, Math.min(180, lng + (distance * Math.cos(angle)) / metersPerDegreeLng)),
+    lat: toDegrees(lat2),
+    lng: normalizedLng,
   };
 }
 

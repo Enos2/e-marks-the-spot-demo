@@ -5,18 +5,18 @@
  * STATUS: UPDATED FEATURE
  *
  * PURPOSE:
- *   Mobile Home screen with location discovery and direct access
- *   to emergency help and the Community Help Network.
+ *   Mobile Home screen with location discovery, memory creation,
+ *   emergency assistance and Community Help Network access.
  *
  * DETAILED EXPLANATION:
- *   - Retains the existing foreground location discovery.
- *   - Adds a prominent emergency help shortcut.
- *   - Adds direct access to volunteer helper mode and trusted-contact alerts.
- *   - Keeps the mark-saving action disabled until its full workflow exists.
+ *   - Keeps foreground-only location discovery.
+ *   - Opens the real memory-creation workflow.
+ *   - Preserves I Need Help and Community Help Network shortcuts.
+ *   - Shows the existing exploration tools.
  *
  * PRIVACY:
  *   Location is read only after the user taps Find my location.
- *   This screen does not transmit the coordinates.
+ *   Memory creation requests its own location permission and confirmation.
  */
 
 import { useState } from "react";
@@ -89,6 +89,10 @@ export default function HomeScreen() {
     router.push("/network");
   }
 
+  function openMemoryCreation() {
+    router.push("/create-mark");
+  }
+
   return (
     <Screen>
       <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
@@ -158,15 +162,13 @@ export default function HomeScreen() {
         />
 
         <Button
-          title="Mark this spot (coming soon)"
-          onPress={() => undefined}
-          variant="secondary"
-          disabled
+          title="Create a memory"
+          onPress={openMemoryCreation}
         />
 
         <AppText variant="hint">
           Finding your location does not send it to the server.
-          Saving marks will be enabled through the marks workflow.
+          The memory workflow lets you review details before saving.
         </AppText>
       </Card>
 

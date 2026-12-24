@@ -34,7 +34,7 @@ import {
   addGroupTask,
   createGroupTrip,
   deleteGroupNote,
-  deleteGroupParticipant,
+  removeGroupParticipant,
   deleteGroupTask,
   deleteGroupTrip,
   exportGroupTrips,

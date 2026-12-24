@@ -391,3 +391,5 @@ export function CollectionInvitationsPanel() {
 }
 
 // File: web/src/components/CollectionCollaboration.tsx
+
+export default CollectionCollaborationPanel;
